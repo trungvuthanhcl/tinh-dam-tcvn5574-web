@@ -1,0 +1,3383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tính toán khả năng chịu lực dầm BTCT — TCVN 5574:2018</title>
+  <meta name="description" content="Công cụ trực tuyến tính toán khả năng chịu uốn (M_ult), chịu cắt trên tiết diện nghiêng (Q_ult) và thiết kế cốt thép dầm bê tông cốt thép chữ nhật, chữ T theo TCVN 5574:2018." />
+  <meta property="og:title" content="Tính toán khả năng chịu lực dầm BTCT — TCVN 5574:2018" />
+  <meta property="og:description" content="Kiểm tra khả năng chịu uốn, chịu cắt và thiết kế cốt thép dầm BTCT theo tiêu chuẩn TCVN 5574:2018 kèm mặt cắt trực quan và xuất thuyết minh PDF." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E3A5F'/%3E%3Crect x='7' y='5' width='18' height='22' rx='1.5' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cline x1='7' y1='12' x2='25' y2='12' stroke='%2393C5FD' stroke-width='1.5' stroke-dasharray='2.5 2'/%3E%3Ccircle cx='11.5' cy='22.5' r='1.8' fill='%23F87171'/%3E%3Ccircle cx='16' cy='22.5' r='1.8' fill='%23F87171'/%3E%3Ccircle cx='20.5' cy='22.5' r='1.8' fill='%23F87171'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+/* TCVN 5574:2018 Beam Capacity Calculator — Structural Engineering UI */
+:root {
+  --bg-page: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --bg-blueprint: #EEF2F7;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --border: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --navy: #1E3A5F;
+  --navy-dark: #142842;
+  --accent: #2563EB;
+  --accent-soft: #EFF6FF;
+
+  --pass: #0F766E;
+  --pass-bg: #ECFDF5;
+  --pass-border: #A7F3D0;
+
+  --warn: #B45309;
+  --warn-bg: #FFFBEB;
+  --warn-border: #FDE68A;
+
+  --fail: #B91C1C;
+  --fail-bg: #FEF2F2;
+  --fail-border: #FECACA;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== HEADER ===== */
+.app-header {
+  background: var(--navy);
+  color: #FFFFFF;
+  border-bottom: 3px solid #3B82F6;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+}
+
+.header-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand p {
+  margin: 0;
+  font-size: 12px;
+  color: #CBD5E1;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preset-select {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.preset-select option {
+  color: var(--text-primary);
+  background: #FFFFFF;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.btn-header {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.btn-header:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover {
+  background: #1D4ED8;
+}
+
+.btn-outline {
+  background: #FFFFFF;
+  color: var(--navy);
+  border-color: var(--border-strong);
+}
+
+.btn-outline:hover {
+  background: var(--bg-subtle);
+  border-color: var(--navy);
+}
+
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* ===== MODE BAR ===== */
+.mode-bar {
+  max-width: 1440px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mode-tabs {
+  display: inline-flex;
+  background: #E2E8F0;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  gap: 4px;
+}
+
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 8px 16px;
+  border-radius: 7px;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mode-tab.active {
+  background: #FFFFFF;
+  color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.std-badge {
+  font-size: 12px;
+  color: var(--text-secondary);
+  background: #FFFFFF;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+/* ===== MAIN WORKSPACE GRID ===== */
+.workspace {
+  max-width: 1440px;
+  margin: 14px auto 40px;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 400px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.input-column,
+.output-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 12px 16px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-header h2 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.card-header .sub-badge {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+}
+
+.card-body {
+  padding: 16px;
+}
+
+/* ===== FORM CONTROLS ===== */
+.seg-control {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg-blueprint);
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.seg-btn.active {
+  background: #FFFFFF;
+  color: var(--navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.field label .unit {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+  background: #FFFFFF;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.field select {
+  font-family: var(--font-sans);
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.t-flange-fields {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Material Summary Pills */
+.mat-chips {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mat-chip {
+  display: flex;
+  flex-direction: column;
+}
+
+.mat-chip span:first-child {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.mat-chip span:last-child {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--navy);
+  font-family: var(--font-mono);
+}
+
+/* Rebar Subsections */
+.rebar-section {
+  padding: 10px 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+}
+
+.rebar-section:last-child {
+  margin-bottom: 0;
+}
+
+.rebar-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.rebar-section-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-red { background: #B91C1C; }
+.dot-blue { background: #1D4ED8; }
+.dot-teal { background: #0F766E; }
+
+.rebar-stat {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.layer-row {
+  display: grid;
+  grid-template-columns: 56px 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.layer-row:last-child {
+  margin-bottom: 0;
+}
+
+.layer-label {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.mini-input-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-input-group input,
+.mini-input-group select {
+  padding: 5px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 5px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  width: 100%;
+  background: #FFFFFF;
+}
+
+.mini-input-group span {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Quick pill buttons (e.g. gamma_b) */
+.inline-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.pill-btn {
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pill-btn.active,
+.pill-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ===== KPI SUMMARY STRIP ===== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 1280px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 3px solid var(--navy);
+}
+
+.kpi-card.status-pass { border-top-color: var(--pass); }
+.kpi-card.status-warn { border-top-color: var(--warn); }
+.kpi-card.status-fail { border-top-color: var(--fail); }
+
+.kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.kpi-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.badge-pass {
+  background: var(--pass-bg);
+  color: var(--pass);
+  border: 1px solid var(--pass-border);
+}
+
+.badge-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1px solid var(--warn-border);
+}
+
+.badge-fail {
+  background: var(--fail-bg);
+  color: var(--fail);
+  border: 1px solid var(--fail-border);
+}
+
+.badge-neutral {
+  background: var(--bg-blueprint);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.kpi-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.kpi-value .kpi-unit {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-left: 3px;
+}
+
+.kpi-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.progress-track {
+  height: 6px;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+  background: var(--pass);
+}
+
+.progress-fill.warn { background: #D97706; }
+.progress-fill.fail { background: #DC2626; }
+
+/* ===== VISUALIZATIONS ===== */
+.viz-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 16px;
+}
+
+@media (max-width: 1240px) {
+  .viz-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.svg-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 4px;
+}
+
+.eng-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.svg-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: #1E3A5F;
+  letter-spacing: 0.04em;
+}
+
+.svg-dim-text {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  fill: #334155;
+  font-weight: 600;
+}
+
+.svg-label-bold {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+.svg-note {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.svg-legend {
+  font-size: 10.5px;
+  fill: #475569;
+}
+
+.svg-axis-text {
+  font-size: 10.5px;
+  font-family: var(--font-mono);
+  fill: #64748B;
+}
+
+.svg-axis-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: #334155;
+}
+
+/* ===== CHECKLIST / WARNINGS ===== */
+.check-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 760px) {
+  .check-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+}
+
+.check-item.pass { background: var(--pass-bg); border-color: var(--pass-border); }
+.check-item.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+.check-item.fail { background: var(--fail-bg); border-color: var(--fail-border); }
+
+.check-icon {
+  font-size: 14px;
+  line-height: 1.3;
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.check-item.pass .check-icon { color: var(--pass); }
+.check-item.warn .check-icon { color: var(--warn); }
+.check-item.fail .check-icon { color: var(--fail); }
+
+.check-content strong {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.check-content span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ===== DESIGN MODE PANEL ===== */
+.design-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 760px) {
+  .design-summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.design-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.design-box .label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.design-box .val {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--navy);
+  font-family: var(--font-mono);
+  margin: 4px 0;
+}
+
+.design-box .hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.suggestion-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.suggestion-table th,
+.suggestion-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.suggestion-table th {
+  background: var(--bg-subtle);
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.suggestion-table tr:hover td {
+  background: #F8FAFC;
+}
+
+/* ===== DETAILED CALCULATION REPORT ===== */
+.report-section {
+  margin-bottom: 18px;
+}
+
+.report-section:last-child {
+  margin-bottom: 0;
+}
+
+.report-section h3 {
+  margin: 0 0 8px 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--navy);
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.report-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #F1F5F9;
+  vertical-align: top;
+}
+
+.report-table td:first-child {
+  width: 34%;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.report-table td:nth-child(2) {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-primary);
+}
+
+.report-table td:last-child {
+  width: 16%;
+  text-align: right;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.formula-highlight {
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--navy-dark);
+  margin: 8px 0;
+}
+
+/* ===== EMBED MODE (?embed=1) ===== */
+body.embed-mode {
+  background: transparent;
+}
+
+body.embed-mode .app-header {
+  position: static;
+  border-radius: var(--radius-md);
+  margin: 8px 12px 0;
+}
+
+body.embed-mode .mode-bar {
+  margin-top: 10px;
+  padding: 0 12px;
+}
+
+body.embed-mode .workspace {
+  margin: 10px auto 16px;
+  padding: 0 12px;
+}
+
+body.embed-compact .app-header {
+  display: none;
+}
+
+/* ===== PRINT / PDF A4 REPORT ===== */
+.print-only-header {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+
+  body {
+    background: #FFFFFF;
+    font-size: 11.5px;
+  }
+
+  .app-header,
+  .mode-bar,
+  .input-column,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-header {
+    display: block;
+    border-bottom: 2px solid #0F172A;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+
+  .print-only-header h1 {
+    margin: 0;
+    font-size: 16px;
+    color: #0F172A;
+  }
+
+  .print-only-header p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: #475569;
+  }
+
+  .workspace {
+    display: block;
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .card {
+    box-shadow: none;
+    border: 1px solid #CBD5E1;
+    break-inside: avoid;
+    margin-bottom: 12px;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .viz-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+</style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="3" width="16" height="18" rx="1.5" />
+            <line x1="4" y1="9" x2="20" y2="9" stroke-dasharray="2.5 2" />
+            <circle cx="8.5" cy="17.5" r="1.4" fill="currentColor" />
+            <circle cx="12" cy="17.5" r="1.4" fill="currentColor" />
+            <circle cx="15.5" cy="17.5" r="1.4" fill="currentColor" />
+            <circle cx="8.5" cy="6.2" r="1.1" fill="currentColor" />
+            <circle cx="15.5" cy="6.2" r="1.1" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1>Tính Toán Dầm BTCT — TCVN 5574:2018</h1>
+          <p>Kiểm tra khả năng chịu uốn, chịu cắt trên tiết diện nghiêng &amp; Thiết kế cốt thép (TTGH I)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <select id="presetSelect" class="preset-select" title="Chọn mẫu dầm có sẵn">
+          <option value="">— Chọn mẫu dầm nhanh —</option>
+          <option value="residential">Dầm nhà dân dụng (220×400)</option>
+          <option value="frameMain">Dầm khung chính (300×600)</option>
+          <option value="tBeam">Dầm chữ T sàn toàn khối (250×550)</option>
+          <option value="overReinforced">Dầm dư cốt thép (Phá hoại giòn)</option>
+        </select>
+        <button id="btnExportJson" class="btn btn-header" type="button" title="Lưu dữ liệu tính toán dạng JSON">Lưu JSON</button>
+        <button id="btnImportJson" class="btn btn-header" type="button" title="Mở tệp JSON đã lưu">Mở JSON</button>
+        <input id="fileImportJson" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btnPrint" class="btn btn-primary" type="button" title="In hoặc xuất thuyết minh PDF khổ A4">In / Xuất PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MODE SWITCHER -->
+  <div class="mode-bar">
+    <div class="mode-tabs" role="tablist">
+      <button id="tabCheck" class="mode-tab active" type="button" role="tab" aria-selected="true">
+        1. Kiểm tra khả năng chịu lực (M_ult, Q_ult)
+      </button>
+      <button id="tabDesign" class="mode-tab" type="button" role="tab" aria-selected="false">
+        2. Thiết kế cốt thép yêu cầu (A_s, cốt đai)
+      </button>
+    </div>
+    <div class="std-badge">
+      Tiêu chuẩn áp dụng: <strong>TCVN 5574:2018</strong> (Mục 8.1.2, 8.1.3 &amp; 10.3)
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="workspace">
+    <!-- PRINT HEADER (ONLY VISIBLE WHEN PRINTING) -->
+    <div class="print-only-header">
+      <h1>THUYẾT MINH TÍNH TOÁN KHẢ NĂNG CHỊU LỰC DẦM BÊ TÔNG CỐT THÉP</h1>
+      <p id="printMeta">Tiêu chuẩn áp dụng: TCVN 5574:2018 — Thiết kế kết cấu bê tông và bê tông cốt thép</p>
+    </div>
+
+    <!-- LEFT COLUMN: INPUTS -->
+    <aside class="input-column">
+      <!-- 1. GEOMETRY -->
+      <section class="card">
+        <div class="card-header">
+          <h2>1. Kích thước tiết diện</h2>
+          <span class="sub-badge" id="badgeGeom">220 × 400 mm</span>
+        </div>
+        <div class="card-body">
+          <div class="seg-control" id="sectionTypeControl">
+            <button type="button" class="seg-btn active" data-section="rect">Tiết diện chữ nhật</button>
+            <button type="button" class="seg-btn" data-section="t-section">Tiết diện chữ T</button>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="inpB">Bề rộng b <span class="unit">mm</span></label>
+              <input id="inpB" type="number" min="100" max="2000" step="10" value="220" />
+            </div>
+            <div class="field">
+              <label for="inpH">Chiều cao h <span class="unit">mm</span></label>
+              <input id="inpH" type="number" min="150" max="3000" step="10" value="400" />
+            </div>
+            <div class="field">
+              <label for="inpCover">Bảo vệ c₀ <span class="unit">mm</span></label>
+              <input id="inpCover" type="number" min="15" max="80" step="5" value="25" />
+            </div>
+          </div>
+
+          <div id="tFlangeFields" class="t-flange-fields hidden">
+            <div class="form-grid">
+              <div class="field">
+                <label for="inpBf">Bề rộng cánh b'f <span class="unit">mm</span></label>
+                <input id="inpBf" type="number" min="200" max="5000" step="20" value="1000" />
+              </div>
+              <div class="field">
+                <label for="inpHf">Chiều dày cánh h'f <span class="unit">mm</span></label>
+                <input id="inpHf" type="number" min="50" max="600" step="10" value="120" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. MATERIALS -->
+      <section class="card">
+        <div class="card-header">
+          <h2>2. Vật liệu (TCVN 5574:2018)</h2>
+          <span class="sub-badge">Bảng 7, 10 &amp; 13</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="selConcrete">Cấp bền bê tông</label>
+              <select id="selConcrete">
+                <option value="B15">B15 (Rb=8.5, Rbt=0.75)</option>
+                <option value="B20">B20 (Rb=11.5, Rbt=0.90)</option>
+                <option value="B25" selected>B25 (Rb=14.5, Rbt=1.05)</option>
+                <option value="B30">B30 (Rb=17.0, Rbt=1.15)</option>
+                <option value="B35">B35 (Rb=19.5, Rbt=1.30)</option>
+                <option value="B40">B40 (Rb=22.0, Rbt=1.40)</option>
+                <option value="B45">B45 (Rb=25.0, Rbt=1.50)</option>
+                <option value="B50">B50 (Rb=27.5, Rbt=1.60)</option>
+                <option value="B55">B55 (Rb=30.0, Rbt=1.70)</option>
+                <option value="B60">B60 (Rb=33.0, Rbt=1.80)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inpGammaB">
+                Hệ số γ_b
+                <span class="inline-pills">
+                  <button type="button" class="pill-btn active" data-gammab="1.0">1.0</button>
+                  <button type="button" class="pill-btn" data-gammab="0.9">0.9</button>
+                </span>
+              </label>
+              <input id="inpGammaB" type="number" min="0.5" max="1.2" step="0.05" value="1.0" />
+            </div>
+
+            <div class="field">
+              <label for="selMainRebar">Thép dọc chịu lực</label>
+              <select id="selMainRebar">
+                <option value="CB240-T">CB240-T (Rs=210)</option>
+                <option value="CB300-T">CB300-T (Rs=260)</option>
+                <option value="CB300-V">CB300-V (Rs=260)</option>
+                <option value="CB400-V" selected>CB400-V (Rs=350)</option>
+                <option value="CB500-V">CB500-V (Rs=435)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selStirrupRebar">Thép đai (cốt ngang)</label>
+              <select id="selStirrupRebar">
+                <option value="CB240-T" selected>CB240-T (Rsw=170)</option>
+                <option value="CB300-T">CB300-T (Rsw=210)</option>
+                <option value="CB300-V">CB300-V (Rsw=210)</option>
+                <option value="CB400-V">CB400-V (Rsw=280)</option>
+                <option value="CB500-V">CB500-V (Rsw=300)</option>
+              </select>
+            </div>
+
+            <div class="field full">
+              <label for="selLoadDuration">Thời hạn tác dụng tải trọng (ảnh hưởng R_sc với CB500-V)</label>
+              <select id="selLoadDuration">
+                <option value="short" selected>Tác dụng ngắn hạn (mặc định)</option>
+                <option value="long">Tác dụng dài hạn</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mat-chips" id="matChips"></div>
+        </div>
+      </section>
+
+      <!-- 3. REINFORCEMENT (CHECK MODE) -->
+      <section class="card" id="rebarInputCard">
+        <div class="card-header">
+          <h2>3. Bố trí cốt thép</h2>
+          <span class="sub-badge" id="badgeRebarSummary">As = 763 mm²</span>
+        </div>
+        <div class="card-body">
+          <!-- Thép kéo As -->
+          <div class="rebar-section">
+            <div class="rebar-section-head">
+              <span class="rebar-section-title"><span class="dot dot-red"></span> Cốt thép chịu kéo (A_s)</span>
+              <span class="rebar-stat" id="statAs">763 mm² · a=42mm</span>
+            </div>
+            <div class="layer-row">
+              <span class="layer-label">Lớp 1</span>
+              <div class="mini-input-group">
+                <input id="inpBot1Count" type="number" min="0" max="12" step="1" value="3" title="Số thanh lớp 1" />
+                <span>thanh</span>
+              </div>
+              <div class="mini-input-group">
+                <span>Ø</span>
+                <select id="selBot1Dia"></select>
+              </div>
+            </div>
+            <div class="layer-row">
+              <span class="layer-label">Lớp 2</span>
+              <div class="mini-input-group">
+                <input id="inpBot2Count" type="number" min="0" max="12" step="1" value="0" title="Số thanh lớp 2" />
+                <span>thanh</span>
+              </div>
+              <div class="mini-input-group">
+                <span>Ø</span>
+                <select id="selBot2Dia"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Thép nén A's -->
+          <div class="rebar-section">
+            <div class="rebar-section-head">
+              <span class="rebar-section-title"><span class="dot dot-blue"></span> Cốt thép chịu nén (A'_s)</span>
+              <span class="rebar-stat" id="statAsPrime">402 mm² · a'=41mm</span>
+            </div>
+            <div class="layer-row">
+              <span class="layer-label">Lớp 1</span>
+              <div class="mini-input-group">
+                <input id="inpTop1Count" type="number" min="0" max="12" step="1" value="2" title="Số thanh nén lớp 1" />
+                <span>thanh</span>
+              </div>
+              <div class="mini-input-group">
+                <span>Ø</span>
+                <select id="selTop1Dia"></select>
+              </div>
+            </div>
+            <div class="layer-row">
+              <span class="layer-label">Lớp 2</span>
+              <div class="mini-input-group">
+                <input id="inpTop2Count" type="number" min="0" max="12" step="1" value="0" title="Số thanh nén lớp 2" />
+                <span>thanh</span>
+              </div>
+              <div class="mini-input-group">
+                <span>Ø</span>
+                <select id="selTop2Dia"></select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cốt đai -->
+          <div class="rebar-section">
+            <div class="rebar-section-head">
+              <span class="rebar-section-title"><span class="dot dot-teal"></span> Cốt đai chịu cắt (A_sw)</span>
+              <span class="rebar-stat" id="statAsw">101 mm² · qsw=114 N/mm</span>
+            </div>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="inpStirrupLegs">Số nhánh n</label>
+                <input id="inpStirrupLegs" type="number" min="1" max="6" step="1" value="2" />
+              </div>
+              <div class="field">
+                <label for="selStirrupDia">Đường kính</label>
+                <select id="selStirrupDia"></select>
+              </div>
+              <div class="field">
+                <label for="inpStirrupSpacing">Bước s <span class="unit">mm</span></label>
+                <input id="inpStirrupSpacing" type="number" min="50" max="500" step="10" value="150" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. DESIGN INTERNAL FORCES -->
+      <section class="card">
+        <div class="card-header">
+          <h2 id="forcesTitle">4. Nội lực tính toán (Kiểm tra)</h2>
+          <span class="sub-badge">TTGH I</span>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="inpM">Mô men uốn M <span class="unit">kN·m</span></label>
+              <input id="inpM" type="number" min="0" max="50000" step="5" value="75" />
+            </div>
+            <div class="field">
+              <label for="inpQ">Lực cắt Q <span class="unit">kN</span></label>
+              <input id="inpQ" type="number" min="0" max="20000" step="5" value="85" />
+            </div>
+          </div>
+          <div id="designExtraInputs" class="form-grid hidden" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-strong);">
+            <div class="field">
+              <label for="inpDesignA">Giả thiết a <span class="unit">mm</span></label>
+              <input id="inpDesignA" type="number" min="25" max="150" step="5" value="40" />
+            </div>
+            <div class="field">
+              <label for="inpDesignAPrime">Giả thiết a' <span class="unit">mm</span></label>
+              <input id="inpDesignAPrime" type="number" min="25" max="150" step="5" value="40" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT COLUMN: RESULTS -->
+    <div class="output-column">
+      <!-- === PANEL 1: CAPACITY CHECK MODE === -->
+      <div id="checkModeView" class="output-column">
+        <!-- KPI SUMMARY STRIP -->
+        <section class="kpi-grid" id="kpiGrid"></section>
+
+        <!-- VISUALIZATIONS -->
+        <section class="viz-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Mặt cắt ngang &amp; Biểu đồ ứng suất</h2>
+              <span class="sub-badge" id="vizFlexCase">Cốt kép · Phá hoại dẻo</span>
+            </div>
+            <div class="card-body svg-wrap" id="crossSectionContainer"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Đường cong chịu cắt Q(c) = Q_b + Q_sw</h2>
+              <span class="sub-badge" id="vizShearMeta">c_cr = 520 mm</span>
+            </div>
+            <div class="card-body svg-wrap" id="shearChartContainer"></div>
+          </div>
+        </section>
+
+        <!-- ENGINEERING CHECKLIST -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Tổng hợp kiểm tra điều kiện bền &amp; cấu tạo (TCVN 5574:2018)</h2>
+            <span class="sub-badge" id="overallVerdictBadge">—</span>
+          </div>
+          <div class="card-body">
+            <div class="check-list" id="checkList"></div>
+          </div>
+        </section>
+
+        <!-- STEP-BY-STEP CALCULATION REPORT -->
+        <section class="card">
+          <div class="card-header">
+            <h2>Thuyết minh tính toán chi tiết</h2>
+            <span class="sub-badge">TCVN 5574:2018 · Mục 8.1.2 &amp; 8.1.3</span>
+          </div>
+          <div class="card-body" id="calcReport"></div>
+        </section>
+      </div>
+
+      <!-- === PANEL 2: DESIGN MODE === -->
+      <div id="designModeView" class="output-column hidden">
+        <section class="card">
+          <div class="card-header">
+            <h2>Kết quả thiết kế cốt thép theo TCVN 5574:2018</h2>
+            <span class="sub-badge" id="designCaseBadge">—</span>
+          </div>
+          <div class="card-body" id="designResultBody"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Gợi ý phương án bố trí cốt thép chịu kéo (A_s)</h2>
+            <span class="sub-badge">Nhấn "Áp dụng" để chuyển sang Kiểm tra</span>
+          </div>
+          <div class="card-body" id="designSuggestionsBody"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Thiết kế cốt đai chịu cắt (Mục 8.1.3 &amp; 10.3.4)</h2>
+            <span class="sub-badge" id="designShearBadge">—</span>
+          </div>
+          <div class="card-body" id="designShearBody"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+/**
+ * TCVN 5574:2018 - Thiết kế kết cấu bê tông và bê tông cốt thép
+ * Module tính toán khả năng chịu lực (uốn & cắt) và thiết kế cốt thép dầm BTCT
+ *
+ * Đơn vị chuẩn nội bộ:
+ * - Chiều dài: mm
+ * - Diện tích: mm²
+ * - Cường độ / Ứng suất: MPa (N/mm²)
+ * - Lực: N (hiển thị kN = N / 1000)
+ * - Mô men: N·mm (hiển thị kN·m = N·mm / 1e6)
+ */
+
+(function (global) {
+  'use strict';
+
+  const CONCRETE_GRADES = {
+  B15: { name: 'B15', Rb: 8.5,  Rbt: 0.75, Eb: 24000, eb2: 0.0035 },
+  B20: { name: 'B20', Rb: 11.5, Rbt: 0.90, Eb: 27500, eb2: 0.0035 },
+  B25: { name: 'B25', Rb: 14.5, Rbt: 1.05, Eb: 30000, eb2: 0.0035 },
+  B30: { name: 'B30', Rb: 17.0, Rbt: 1.15, Eb: 32500, eb2: 0.0035 },
+  B35: { name: 'B35', Rb: 19.5, Rbt: 1.30, Eb: 34500, eb2: 0.0035 },
+  B40: { name: 'B40', Rb: 22.0, Rbt: 1.40, Eb: 36000, eb2: 0.0035 },
+  B45: { name: 'B45', Rb: 25.0, Rbt: 1.50, Eb: 37000, eb2: 0.0035 },
+  B50: { name: 'B50', Rb: 27.5, Rbt: 1.60, Eb: 38000, eb2: 0.0035 },
+  B55: { name: 'B55', Rb: 30.0, Rbt: 1.70, Eb: 39000, eb2: 0.0035 },
+  B60: { name: 'B60', Rb: 33.0, Rbt: 1.80, Eb: 39500, eb2: 0.0035 },
+};
+
+// Bảng 13 - TCVN 5574:2018 (Đơn vị: MPa)
+// Với CB500-V: Rsc = 400 MPa (tác dụng ngắn hạn), Rsc = 435 MPa (tác dụng dài hạn)
+const REBAR_GRADES = {
+  'CB240-T': { name: 'CB240-T', Rsn: 240, Rs: 210, RscShort: 210, RscLong: 210, Rsw: 170, Es: 200000, type: 'Tròn trơn' },
+  'CB300-T': { name: 'CB300-T', Rsn: 300, Rs: 260, RscShort: 260, RscLong: 260, Rsw: 210, Es: 200000, type: 'Tròn trơn' },
+  'CB300-V': { name: 'CB300-V', Rsn: 300, Rs: 260, RscShort: 260, RscLong: 260, Rsw: 210, Es: 200000, type: 'Thép vằn' },
+  'CB400-V': { name: 'CB400-V', Rsn: 400, Rs: 350, RscShort: 350, RscLong: 350, Rsw: 280, Es: 200000, type: 'Thép vằn' },
+  'CB500-V': { name: 'CB500-V', Rsn: 500, Rs: 435, RscShort: 400, RscLong: 435, Rsw: 300, Es: 200000, type: 'Thép vằn' },
+};
+
+const STANDARD_DIAMETERS = [6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32];
+const STIRRUP_DIAMETERS = [6, 8, 10, 12];
+
+function barArea(d) {
+  return (Math.PI * d * d) / 4;
+}
+
+/**
+ * Lấy thông số vật liệu đã nhân hệ số điều kiện làm việc gamma_b
+ */
+function getMaterialProps(concreteGrade, mainRebarGrade, stirrupRebarGrade, gammaB = 1.0, loadDuration = 'short') {
+  const c = CONCRETE_GRADES[concreteGrade] || CONCRETE_GRADES.B25;
+  const s = REBAR_GRADES[mainRebarGrade] || REBAR_GRADES['CB400-V'];
+  const sw = REBAR_GRADES[stirrupRebarGrade] || REBAR_GRADES['CB240-T'];
+
+  const Rb = c.Rb * gammaB;
+  const Rbt = c.Rbt * gammaB;
+  const Rsc = loadDuration === 'long' ? s.RscLong : s.RscShort;
+
+  // Mục 8.1.2.3.1 - TCVN 5574:2018
+  const epsSel = s.Rs / s.Es;
+  const eb2 = c.eb2;
+  const xiR = 0.8 / (1 + epsSel / eb2);
+  const alphaR = xiR * (1 - 0.5 * xiR);
+
+  return {
+    concrete: { ...c, Rb, Rbt, Rb0: c.Rb, Rbt0: c.Rbt, gammaB },
+    mainRebar: { ...s, Rsc },
+    stirrupRebar: { ...sw },
+    epsSel,
+    eb2,
+    xiR,
+    alphaR,
+  };
+}
+
+/**
+ * Tính diện tích và trọng tâm cốt thép dọc (hỗ trợ tối đa 2 lớp cho mỗi miền kéo/nén)
+ */
+function computeRebarGroup(layers, cover, stirrupDia) {
+  // layers: [{ count, dia, clearSpacingVertical }]
+  let totalArea = 0;
+  let momentFromEdge = 0;
+  let currentY = cover + stirrupDia; // khoảng cách từ mép bê tông tới mép ngoài lớp 1
+  const detailedLayers = [];
+
+  layers.forEach((layer, idx) => {
+    const n = Math.max(0, Math.floor(Number(layer.count) || 0));
+    const d = Number(layer.dia) || 0;
+    if (n <= 0 || d <= 0) return;
+
+    const area = n * barArea(d);
+    let yCenter;
+    if (idx === 0) {
+      yCenter = cover + stirrupDia + d / 2;
+      currentY = cover + stirrupDia + d;
+    } else {
+      const gap = Math.max(25, d, Number(layer.gap) || 30);
+      yCenter = currentY + gap + d / 2;
+      currentY = currentY + gap + d;
+    }
+
+    totalArea += area;
+    momentFromEdge += area * yCenter;
+    detailedLayers.push({ count: n, dia: d, area, yCenter });
+  });
+
+  const a = totalArea > 0 ? momentFromEdge / totalArea : cover + stirrupDia + 10;
+  return {
+    totalArea,
+    a,
+    layers: detailedLayers,
+  };
+}
+
+/**
+ * Tính khả năng chịu uốn theo TCVN 5574:2018 (Mục 8.1.2.4)
+ * Hỗ trợ tiết diện chữ nhật và tiết diện chữ T (cánh nằm trong vùng nén), cốt đơn và cốt kép
+ */
+function calculateFlexuralCapacity(input, mat) {
+  const {
+    sectionType = 'rect', // 'rect' | 't-section'
+    b,
+    h,
+    bf = b,
+    hf = 0,
+    As,
+    AsPrime = 0,
+    a,
+    aPrime,
+    Mdesign = 0, // kN.m
+  } = input;
+
+  const { Rb } = mat.concrete;
+  const { Rs, Rsc } = mat.mainRebar;
+  const { xiR, alphaR } = mat;
+
+  const h0 = h - a;
+  if (h0 <= 0 || b <= 0 || h <= 0) {
+    return { valid: false, error: 'Kích thước tiết diện hoặc chiều cao làm việc h0 không hợp lệ.' };
+  }
+
+  const isT = sectionType === 't-section' && bf > b && hf > 0;
+  const effBf = isT ? bf : b;
+  const effHf = isT ? Math.min(hf, h) : 0;
+
+  let caseCode = '';
+  let caseDesc = '';
+  let x = 0;
+  let xRaw = 0;
+  let xi = 0;
+  let MultNmm = 0; // N.mm
+  let isOverReinforced = false;
+  let isCompressionSteelUsed = AsPrime > 0;
+  let notes = [];
+
+  if (As <= 0) {
+    return {
+      valid: true,
+      h0,
+      isT,
+      caseCode: 'NO_REBAR',
+      caseDesc: 'Chưa bố trí cốt thép chịu kéo As',
+      x: 0,
+      xRaw: 0,
+      xR: xiR * h0,
+      xi: 0,
+      xiR,
+      alphaR,
+      Mult: 0,
+      Mdesign,
+      utilization: Mdesign > 0 ? Infinity : 0,
+      isSafe: Mdesign <= 0,
+      isOverReinforced: false,
+      mu: 0,
+      muMin: 0.1,
+      muMax: xiR * (Rb / Rs) * 100,
+      muOk: false,
+      notes: ['Chưa có cốt thép chịu kéo As.'],
+    };
+  }
+
+  const xR = xiR * h0;
+
+  if (!isT) {
+    // ===== TIẾT DIỆN CHỮ NHẬT (Mục 8.1.2.4.1) =====
+    xRaw = (Rs * As - Rsc * AsPrime) / (Rb * b);
+
+    if (xRaw > xR) {
+      // Dư cốt thép chịu kéo (phá hoại giòn)
+      isOverReinforced = true;
+      x = xR;
+      xi = xiR;
+      caseCode = 'RECT_OVER';
+      caseDesc = 'Tiết diện chữ nhật — Dư cốt thép chịu kéo (ξ > ξR, phá hoại giòn)';
+      MultNmm = alphaR * Rb * b * h0 * h0 + Rsc * AsPrime * (h0 - aPrime);
+      notes.push(`Chiều cao vùng nén tính toán x = ${xRaw.toFixed(1)} mm > xR = ${xR.toFixed(1)} mm (ξ = ${(xRaw / h0).toFixed(3)} > ξR = ${xiR.toFixed(3)}). Lấy x = xR theo Mục 8.1.2.4.1.`);
+    } else if (AsPrime > 0 && xRaw < 2 * aPrime) {
+      // Cốt thép chịu nén đặt gần hoặc dưới trục trung hòa
+      const xNoComp = (Rs * As) / (Rb * b);
+      if (xNoComp <= 2 * aPrime) {
+        // Bỏ qua cốt thép chịu nén A's cho kết quả chính xác & thiên về an toàn
+        x = Math.min(xNoComp, xR);
+        xi = x / h0;
+        isCompressionSteelUsed = false;
+        caseCode = 'RECT_IGNORE_COMP';
+        caseDesc = 'Tiết diện chữ nhật — x < 2a\', tính bỏ qua cốt thép chịu nén A\'s';
+        MultNmm = Rb * b * x * (h0 - 0.5 * x);
+        notes.push(`Do x = ${xRaw.toFixed(1)} mm < 2a' = ${(2 * aPrime).toFixed(1)} mm và x₀ (không kể A's) = ${xNoComp.toFixed(1)} mm ≤ 2a', nên bỏ qua cốt thép chịu nén A's.`);
+      } else {
+        // Trục trung hòa nằm trong khoảng [a', 2a'] -> lấy x = 2a', Mult = Rs * As * (h0 - a')
+        x = 2 * aPrime;
+        xi = x / h0;
+        caseCode = 'RECT_X_LT_2AP';
+        caseDesc = 'Tiết diện chữ nhật — x < 2a\', lấy Mult = Rs·As·(h0 - a\')';
+        MultNmm = Rs * As * (h0 - aPrime);
+        notes.push(`Do x = ${xRaw.toFixed(1)} mm < 2a' = ${(2 * aPrime).toFixed(1)} mm, ứng suất trong A's chưa đạt Rsc; xác định Mult = Rs·As·(h0 - a').`);
+      }
+    } else {
+      // Trường hợp bình thường (2a' <= x <= xR hoặc cốt đơn x <= xR)
+      x = xRaw;
+      xi = x / h0;
+      caseCode = AsPrime > 0 ? 'RECT_DOUBLE' : 'RECT_SINGLE';
+      caseDesc = AsPrime > 0
+        ? 'Tiết diện chữ nhật cốt thép kép — Phá hoại dẻo (2a\' ≤ x ≤ xR)'
+        : 'Tiết diện chữ nhật cốt thép đơn — Phá hoại dẻo (x ≤ xR)';
+      MultNmm = Rb * b * x * (h0 - 0.5 * x) + Rsc * AsPrime * (h0 - aPrime);
+    }
+  } else {
+    // ===== TIẾT DIỆN CHỮ T — CÁNH TRONG VÙNG NÉN (Mục 8.1.2.4.2) =====
+    const flangeCheck = Rb * effBf * effHf + Rsc * AsPrime;
+
+    if (Rs * As <= flangeCheck) {
+      // Trường hợp 1: Trục trung hòa đi qua cánh (x <= h'f)
+      xRaw = (Rs * As - Rsc * AsPrime) / (Rb * effBf);
+
+      if (xRaw > xR) {
+        isOverReinforced = true;
+        x = xR;
+        xi = xiR;
+        caseCode = 'T_FLANGE_OVER';
+        caseDesc = 'Tiết diện chữ T (TH1: trục trung hòa qua cánh) — Dư cốt thép (ξ > ξR)';
+        MultNmm = alphaR * Rb * effBf * h0 * h0 + Rsc * AsPrime * (h0 - aPrime);
+        notes.push(`Trục trung hòa đi qua cánh (Rs·As ≤ Rb·b'f·h'f + Rsc·A's), nhưng x = ${xRaw.toFixed(1)} mm > xR = ${xR.toFixed(1)} mm.`);
+      } else if (AsPrime > 0 && xRaw < 2 * aPrime) {
+        const xNoComp = (Rs * As) / (Rb * effBf);
+        if (xNoComp <= 2 * aPrime) {
+          x = Math.min(xNoComp, xR);
+          xi = x / h0;
+          isCompressionSteelUsed = false;
+          caseCode = 'T_FLANGE_IGNORE_COMP';
+          caseDesc = 'Tiết diện chữ T (TH1: qua cánh) — x < 2a\', bỏ qua A\'s';
+          MultNmm = Rb * effBf * x * (h0 - 0.5 * x);
+          notes.push(`Trục trung hòa đi qua cánh và x < 2a', tính bỏ qua cốt thép chịu nén A's.`);
+        } else {
+          x = 2 * aPrime;
+          xi = x / h0;
+          caseCode = 'T_FLANGE_X_LT_2AP';
+          caseDesc = 'Tiết diện chữ T (TH1: qua cánh) — x < 2a\', Mult = Rs·As·(h0 - a\')';
+          MultNmm = Rs * As * (h0 - aPrime);
+          notes.push(`Trục trung hòa đi qua cánh và x < 2a', lấy Mult = Rs·As·(h0 - a').`);
+        }
+      } else {
+        x = xRaw;
+        xi = x / h0;
+        caseCode = 'T_FLANGE';
+        caseDesc = 'Tiết diện chữ T (TH1: trục trung hòa đi qua cánh, x ≤ h\'f)';
+        MultNmm = Rb * effBf * x * (h0 - 0.5 * x) + Rsc * AsPrime * (h0 - aPrime);
+      }
+    } else {
+      // Trường hợp 2: Trục trung hòa đi qua sườn (x > h'f)
+      const flangeOverhangForce = Rb * (effBf - b) * effHf;
+      xRaw = (Rs * As - Rsc * AsPrime - flangeOverhangForce) / (Rb * b);
+
+      if (xRaw > xR) {
+        isOverReinforced = true;
+        x = xR;
+        xi = xiR;
+        caseCode = 'T_WEB_OVER';
+        caseDesc = 'Tiết diện chữ T (TH2: trục trung hòa qua sườn) — Dư cốt thép (ξ > ξR)';
+        MultNmm = alphaR * Rb * b * h0 * h0 + flangeOverhangForce * (h0 - 0.5 * effHf) + Rsc * AsPrime * (h0 - aPrime);
+        notes.push(`Trục trung hòa đi qua sườn, nhưng x = ${xRaw.toFixed(1)} mm > xR = ${xR.toFixed(1)} mm (phá hoại giòn). Lấy x = xR.`);
+      } else {
+        x = xRaw;
+        xi = x / h0;
+        caseCode = 'T_WEB';
+        caseDesc = 'Tiết diện chữ T (TH2: trục trung hòa đi qua sườn, h\'f < x ≤ xR)';
+        MultNmm = Rb * b * x * (h0 - 0.5 * x) + flangeOverhangForce * (h0 - 0.5 * effHf) + Rsc * AsPrime * (h0 - aPrime);
+      }
+    }
+  }
+
+  const Mult = MultNmm / 1e6; // kN.m
+  const utilization = Mult > 0 ? (Mdesign / Mult) * 100 : (Mdesign > 0 ? Infinity : 0);
+  const isSafe = Mdesign <= Mult;
+
+  // Hàm lượng cốt thép chịu kéo (%) theo Mục 10.3.3 TCVN 5574:2018
+  const mu = (As / (b * h0)) * 100;
+  const muMin = 0.1; // 0.1% cho cấu kiện chịu uốn
+  const muMax = xiR * (Rb / Rs) * 100; // ứng với cốt đơn x = xR
+  const muOk = mu >= muMin;
+
+  if (!muOk) {
+    notes.push(`Hàm lượng cốt thép chịu kéo μ = ${mu.toFixed(3)}% < μmin = ${muMin}% (Mục 10.3.3 TCVN 5574:2018).`);
+  }
+
+  return {
+    valid: true,
+    h0,
+    isT,
+    effBf,
+    effHf,
+    caseCode,
+    caseDesc,
+    x,
+    xRaw,
+    xR,
+    xi,
+    xiR,
+    alphaR,
+    Mult,
+    MultNmm,
+    Mdesign,
+    utilization,
+    isSafe,
+    isOverReinforced,
+    isCompressionSteelUsed,
+    mu,
+    muMin,
+    muMax,
+    muOk,
+    notes,
+  };
+}
+
+/**
+ * Tính khả năng chịu cắt trên tiết diện nghiêng theo TCVN 5574:2018 (Mục 8.1.3)
+ */
+function calculateShearCapacity(input, mat, h0) {
+  const {
+    b,
+    h,
+    stirrupLegs = 2,
+    stirrupDia = 8,
+    stirrupSpacing = 150,
+    Qdesign = 0, // kN
+  } = input;
+
+  const { Rb, Rbt } = mat.concrete;
+  const { Rsw } = mat.stirrupRebar;
+
+  // 1. Điều kiện bền theo dải bê tông nén giữa các tiết diện nghiêng (Mục 8.1.3.2, Công thức 74)
+  // Q <= 0.3 * Rb * b * h0
+  const QbMaxN = 0.3 * Rb * b * h0;
+  const QbMax = QbMaxN / 1000; // kN
+
+  // 2. Thông số cốt đai (Mục 8.1.3.3.1)
+  const Asw = stirrupLegs * barArea(stirrupDia); // mm²
+  const qsw = stirrupSpacing > 0 ? (Rsw * Asw) / stirrupSpacing : 0; // N/mm
+  const qswMin = 0.25 * Rbt * b; // N/mm
+  const hasEffectiveStirrups = qsw >= qswMin && stirrupLegs > 0 && stirrupDia > 0 && stirrupSpacing > 0;
+
+  // Giới hạn Qb: 0.5*Rbt*b*h0 <= Qb <= 2.5*Rbt*b*h0
+  const QbMinLimitN = 0.5 * Rbt * b * h0;
+  const QbMaxLimitN = 2.5 * Rbt * b * h0;
+
+  // Bước cốt đai cấu tạo tối đa gần gối tựa (Mục 10.3.4)
+  const swMaxDetailing = h <= 450 ? Math.min(0.5 * h, 150) : Math.min(h / 3, 300);
+  // Bước cốt đai tối đa theo tính toán (Mục 8.1.3.3.1, Eq. 82): sw_max = Rbt * b * h0^2 / Q
+  const swMaxCalc = Qdesign > 0 ? (Rbt * b * h0 * h0) / (Qdesign * 1000) : Infinity;
+  // Điều kiện để cốt đai làm việc hiệu quả theo Mục 8.1.3.3.1: sw <= 0.5*h0 và sw <= 300 mm
+  const swEffectiveLimit = Math.min(0.5 * h0, 300);
+
+  const notes = [];
+  let cCritical = 2 * h0;
+  let QbN = 0;
+  let QswN = 0;
+  let QbswN = 0;
+
+  const evalQb = (c) => {
+    const raw = (1.5 * Rbt * b * h0 * h0) / c;
+    return Math.min(QbMaxLimitN, Math.max(QbMinLimitN, raw));
+  };
+
+  if (hasEffectiveStirrups) {
+    // Tìm chiều dài hình chiếu tiết diện nghiêng nguy hiểm nhất c trong đoạn [h0, 2*h0]
+    // Mục 8.1.3.3.1: Qb(c) = 1.5*Rbt*b*h0^2 / c; Qsw(c) = 0.75 * qsw * c
+    const cOptRaw = h0 * Math.sqrt((2 * Rbt * b) / qsw);
+    cCritical = Math.min(2 * h0, Math.max(h0, cOptRaw));
+
+    QbN = evalQb(cCritical);
+    QswN = 0.75 * qsw * cCritical;
+    QbswN = QbN + QswN;
+
+    if (stirrupSpacing > swEffectiveLimit) {
+      notes.push(`Bước cốt đai s = ${stirrupSpacing} mm > min(0.5h0, 300) = ${swEffectiveLimit.toFixed(0)} mm (cần kiểm tra mật độ cốt đai theo Mục 8.1.3.3.1).`);
+    }
+  } else {
+    // qsw < 0.25 * Rbt * b -> không kể cốt thép ngang vào tính toán (Mục 8.1.3.3.1)
+    cCritical = 3 * h0;
+    QbN = QbMinLimitN; // 0.5 * Rbt * b * h0 (ứng với c = 3*h0)
+    QswN = 0;
+    QbswN = QbN;
+    notes.push(`Cường độ cốt đai qsw = ${qsw.toFixed(1)} N/mm < 0.25·Rbt·b = ${qswMin.toFixed(1)} N/mm nên không kể đóng góp cốt đai Qsw (lấy Qb,min = 0.5·Rbt·b·h0).`);
+  }
+
+  if (stirrupSpacing > swMaxDetailing) {
+    notes.push(`Bước cốt đai s = ${stirrupSpacing} mm > s_ct,max = ${swMaxDetailing.toFixed(0)} mm (vùng gần gối tựa, Mục 10.3.4).`);
+  }
+  if (Qdesign > 0 && stirrupSpacing > swMaxCalc) {
+    notes.push(`Bước cốt đai s = ${stirrupSpacing} mm > sw,max = Rbt·b·h0²/Q = ${swMaxCalc.toFixed(0)} mm (Mục 8.1.3.3.1).`);
+  }
+
+  const Qb = QbN / 1000;
+  const Qsw = QswN / 1000;
+  const Qbsw = QbswN / 1000;
+  const Qult = Math.min(QbMax, Qbsw);
+  const governedByConcreteStrut = QbMax < Qbsw;
+
+  if (governedByConcreteStrut) {
+    notes.push(`Khả năng chịu cắt bị khống chế bởi điều kiện nén vỡ dải bê tông (Qb,max = ${QbMax.toFixed(1)} kN < Qb + Qsw = ${Qbsw.toFixed(1)} kN).`);
+  }
+
+  // Tạo dữ liệu đường cong Q(c) với c từ 0.6*h0 đến 2.4*h0 để vẽ biểu đồ
+  const curve = [];
+  const steps = 40;
+  const cStart = 0.6 * h0;
+  const cEnd = hasEffectiveStirrups ? 2.2 * h0 : 3.0 * h0;
+  for (let i = 0; i <= steps; i++) {
+    const c = cStart + ((cEnd - cStart) * i) / steps;
+    const qb_kN = evalQb(c) / 1000;
+    // Khi qsw >= 0.25*Rbt*b, Qsw tính trên đoạn c (nhưng c trong Qsw không quá 2*h0)
+    const cForSw = Math.min(c, 2 * h0);
+    const qsw_kN = hasEffectiveStirrups ? (0.75 * qsw * cForSw) / 1000 : 0;
+    curve.push({
+      c,
+      cRatio: c / h0,
+      Qb: qb_kN,
+      Qsw: qsw_kN,
+      Qtotal: qb_kN + qsw_kN,
+    });
+  }
+
+  const utilization = Qult > 0 ? (Qdesign / Qult) * 100 : (Qdesign > 0 ? Infinity : 0);
+  const strutUtilization = QbMax > 0 ? (Qdesign / QbMax) * 100 : 0;
+  const isSafe = Qdesign <= Qult && Qdesign <= QbMax;
+
+  return {
+    QbMax,
+    QbMinLimit: QbMinLimitN / 1000,
+    QbMaxLimit: QbMaxLimitN / 1000,
+    Asw,
+    qsw,
+    qswMin,
+    hasEffectiveStirrups,
+    cCritical,
+    cRatio: cCritical / h0,
+    Qb,
+    Qsw,
+    Qbsw,
+    Qult,
+    Qdesign,
+    governedByConcreteStrut,
+    swMaxDetailing,
+    swMaxCalc,
+    swEffectiveLimit,
+    utilization,
+    strutUtilization,
+    isSafe,
+    curve,
+    notes,
+  };
+}
+
+/**
+ * Chế độ THIẾT KẾ CỐT THÉP: Tính As yêu cầu từ M, Q cho trước theo TCVN 5574:2018
+ */
+function designBeamReinforcement(input, mat) {
+  const {
+    sectionType = 'rect',
+    b,
+    h,
+    bf = b,
+    hf = 0,
+    a = 40,
+    aPrime = 40,
+    Mdesign = 0, // kN.m
+    Qdesign = 0, // kN
+    stirrupLegs = 2,
+    stirrupDia = 8,
+  } = input;
+
+  const { Rb, Rbt } = mat.concrete;
+  const { Rs, Rsc } = mat.mainRebar;
+  const { Rsw } = mat.stirrupRebar;
+  const { xiR, alphaR } = mat;
+
+  const h0 = h - a;
+  const M = Math.abs(Mdesign) * 1e6; // N.mm
+  const Q = Math.abs(Qdesign) * 1000; // N
+  const isT = sectionType === 't-section' && bf > b && hf > 0;
+  const effBf = isT ? bf : b;
+  const effHf = isT ? Math.min(hf, h) : 0;
+
+  let AsReq = 0;
+  let AsPrimeReq = 0;
+  let designCase = '';
+  let alphaM = 0;
+  let xi = 0;
+  let needsDoubleRebar = false;
+
+  if (!isT) {
+    alphaM = M / (Rb * b * h0 * h0);
+    if (alphaM <= alphaR) {
+      xi = 1 - Math.sqrt(Math.max(0, 1 - 2 * alphaM));
+      AsReq = (xi * Rb * b * h0) / Rs;
+      designCase = 'Tiết diện chữ nhật — Đặt cốt thép đơn (αm ≤ αR)';
+    } else {
+      needsDoubleRebar = true;
+      xi = xiR;
+      const MmaxSingle = alphaR * Rb * b * h0 * h0;
+      AsPrimeReq = (M - MmaxSingle) / (Rsc * (h0 - aPrime));
+      AsReq = (xiR * Rb * b * h0 + Rsc * AsPrimeReq) / Rs;
+      designCase = 'Tiết diện chữ nhật — Cần đặt cốt thép kép (αm > αR) hoặc tăng tiết diện';
+    }
+  } else {
+    const Mf = Rb * effBf * effHf * (h0 - 0.5 * effHf);
+    if (M <= Mf) {
+      // TH1: Trục trung hòa qua cánh
+      alphaM = M / (Rb * effBf * h0 * h0);
+      if (alphaM <= alphaR) {
+        xi = 1 - Math.sqrt(Math.max(0, 1 - 2 * alphaM));
+        AsReq = (xi * Rb * effBf * h0) / Rs;
+        designCase = 'Tiết diện chữ T (TH1: trục trung hòa qua cánh) — Cốt đơn';
+      } else {
+        needsDoubleRebar = true;
+        xi = xiR;
+        const Mmax = alphaR * Rb * effBf * h0 * h0;
+        AsPrimeReq = (M - Mmax) / (Rsc * (h0 - aPrime));
+        AsReq = (xiR * Rb * effBf * h0 + Rsc * AsPrimeReq) / Rs;
+        designCase = 'Tiết diện chữ T (TH1: qua cánh) — Cần cốt kép (αm > αR)';
+      }
+    } else {
+      // TH2: Trục trung hòa qua sườn
+      const M1 = Rb * (effBf - b) * effHf * (h0 - 0.5 * effHf);
+      const Mrem = M - M1;
+      alphaM = Mrem / (Rb * b * h0 * h0);
+      if (alphaM <= alphaR) {
+        xi = 1 - Math.sqrt(Math.max(0, 1 - 2 * alphaM));
+        AsReq = (Rb * (effBf - b) * effHf + xi * Rb * b * h0) / Rs;
+        designCase = 'Tiết diện chữ T (TH2: trục trung hòa qua sườn) — Cốt đơn';
+      } else {
+        needsDoubleRebar = true;
+        xi = xiR;
+        const MmaxWeb = alphaR * Rb * b * h0 * h0;
+        AsPrimeReq = (Mrem - MmaxWeb) / (Rsc * (h0 - aPrime));
+        AsReq = (Rb * (effBf - b) * effHf + xiR * Rb * b * h0 + Rsc * AsPrimeReq) / Rs;
+        designCase = 'Tiết diện chữ T (TH2: qua sườn) — Cần cốt kép (αm > αR)';
+      }
+    }
+  }
+
+  const AsMin = 0.001 * b * h0; // 0.1%
+  const AsDesign = Math.max(AsReq, AsMin);
+
+  // Gợi ý các phương án bố trí thép dọc (từ Ø12 đến Ø28, 2 đến 8 thanh)
+  const suggestions = [];
+  const candidateDias = [12, 14, 16, 18, 20, 22, 25, 28];
+  for (const d of candidateDias) {
+    const a1 = barArea(d);
+    const n = Math.max(2, Math.ceil(AsDesign / a1));
+    if (n <= 8) {
+      const provided = n * a1;
+      const diffPct = ((provided - AsDesign) / AsDesign) * 100;
+      if (diffPct <= 35) {
+        suggestions.push({ count: n, dia: d, area: provided, diffPct });
+      }
+    }
+  }
+  suggestions.sort((x, y) => x.diffPct - y.diffPct);
+
+  // Thiết kế cốt đai theo TCVN 5574:2018 Mục 8.1.3
+  const QbMaxN = 0.3 * Rb * b * h0;
+  const shearStrutOk = Q <= QbMaxN;
+  const QbMinN = 0.5 * Rbt * b * h0;
+  const Asw = stirrupLegs * barArea(stirrupDia);
+  const swMaxDetailing = h <= 450 ? Math.min(0.5 * h, 150) : Math.min(h / 3, 300);
+  const swMaxCalc = Q > 0 ? (Rbt * b * h0 * h0) / Q : Infinity;
+
+  let qswReq = 0;
+  let shearNote = '';
+  if (!shearStrutOk) {
+    shearNote = `Lực cắt Q = ${Qdesign.toFixed(1)} kN > 0.3·Rb·b·h0 = ${(QbMaxN / 1000).toFixed(1)} kN — Bê tông bị nén vỡ! Cần tăng tiết diện b×h hoặc cấp bền bê tông.`;
+  } else if (Q <= QbMinN) {
+    qswReq = 0;
+    shearNote = `Q = ${Qdesign.toFixed(1)} kN ≤ Qb,min = ${(QbMinN / 1000).toFixed(1)} kN — Chỉ cần bố trí cốt đai theo cấu tạo.`;
+  } else {
+    // Với c in [h0, 2*h0]:
+    // Nếu Q <= 2.121*sqrt(Rbt*b*qsw)*h0 => qsw >= Q^2 / (4.5 * Rbt * b * h0^2)
+    // Và đồng thời kiểm tra biên c = 2*h0 (Qb = 0.75*Rbt*b*h0, Qsw = 1.5*qsw*h0) và c = h0 (Qb = 1.5*Rbt*b*h0, Qsw = 0.75*qsw*h0)
+    const qswFromOpt = (Q * Q) / (4.5 * Rbt * b * h0 * h0);
+    const qswFrom2h0 = Math.max(0, (Q - 0.75 * Rbt * b * h0) / (1.5 * h0));
+    const qswFrom1h0 = Math.max(0, (Q - 1.5 * Rbt * b * h0) / (0.75 * h0));
+    const qswMin = 0.25 * Rbt * b;
+
+    // Chọn qsw nhỏ nhất đảm bảo min_{c in [h0, 2h0]}(Qb + Qsw) >= Q và qsw >= qswMin
+    let qCandidate = Math.max(qswMin, qswFromOpt);
+    const cTest = Math.min(2 * h0, Math.max(h0, h0 * Math.sqrt((2 * Rbt * b) / qCandidate)));
+    const Qcheck = (1.5 * Rbt * b * h0 * h0) / cTest + 0.75 * qCandidate * cTest;
+    if (Qcheck < Q) {
+      qCandidate = Math.max(qCandidate, qswFrom2h0, qswFrom1h0);
+    }
+    qswReq = qCandidate;
+    shearNote = `Cần đặt cốt đai tính toán với qsw ≥ ${qswReq.toFixed(1)} N/mm.`;
+  }
+
+  const swCalcReq = qswReq > 0 ? (Rsw * Asw) / qswReq : Infinity;
+  const swDesignRaw = Math.min(swCalcReq, swMaxCalc, swMaxDetailing, Math.min(0.5 * h0, 300));
+  const swRecommended = Math.max(50, Math.floor(swDesignRaw / 10) * 10);
+
+  return {
+    h0,
+    alphaM,
+    alphaR,
+    xi,
+    xiR,
+    AsReq,
+    AsMin,
+    AsDesign,
+    AsPrimeReq,
+    needsDoubleRebar,
+    designCase,
+    suggestions: suggestions.slice(0, 5),
+    shear: {
+      QbMax: QbMaxN / 1000,
+      QbMin: QbMinN / 1000,
+      shearStrutOk,
+      qswReq,
+      swCalcReq,
+      swMaxCalc,
+      swMaxDetailing,
+      swRecommended,
+      shearNote,
+    },
+  };
+}
+
+/**
+ * Các mẫu dầm phổ biến (Presets) giúp kỹ sư thử nhanh
+ */
+const BEAM_PRESETS = {
+  residential: {
+    label: 'Dầm nhà dân dụng (220×400)',
+    sectionType: 'rect',
+    b: 220,
+    h: 400,
+    bf: 600,
+    hf: 100,
+    cover: 25,
+    concreteGrade: 'B25',
+    mainRebarGrade: 'CB400-V',
+    stirrupRebarGrade: 'CB240-T',
+    gammaB: 1.0,
+    loadDuration: 'short',
+    botLayer1Count: 3,
+    botLayer1Dia: 18,
+    botLayer2Count: 0,
+    botLayer2Dia: 18,
+    topLayer1Count: 2,
+    topLayer1Dia: 16,
+    topLayer2Count: 0,
+    topLayer2Dia: 16,
+    stirrupLegs: 2,
+    stirrupDia: 8,
+    stirrupSpacing: 150,
+    Mdesign: 75,
+    Qdesign: 85,
+  },
+  frameMain: {
+    label: 'Dầm khung chính (300×600)',
+    sectionType: 'rect',
+    b: 300,
+    h: 600,
+    bf: 1200,
+    hf: 120,
+    cover: 30,
+    concreteGrade: 'B30',
+    mainRebarGrade: 'CB400-V',
+    stirrupRebarGrade: 'CB300-T',
+    gammaB: 1.0,
+    loadDuration: 'short',
+    botLayer1Count: 4,
+    botLayer1Dia: 22,
+    botLayer2Count: 2,
+    botLayer2Dia: 20,
+    topLayer1Count: 3,
+    topLayer1Dia: 20,
+    topLayer2Count: 0,
+    topLayer2Dia: 18,
+    stirrupLegs: 2,
+    stirrupDia: 10,
+    stirrupSpacing: 150,
+    Mdesign: 320,
+    Qdesign: 240,
+  },
+  tBeam: {
+    label: 'Dầm chữ T sàn toàn khối (250×550)',
+    sectionType: 't-section',
+    b: 250,
+    h: 550,
+    bf: 1200,
+    hf: 120,
+    cover: 25,
+    concreteGrade: 'B25',
+    mainRebarGrade: 'CB400-V',
+    stirrupRebarGrade: 'CB240-T',
+    gammaB: 1.0,
+    loadDuration: 'short',
+    botLayer1Count: 4,
+    botLayer1Dia: 22,
+    botLayer2Count: 2,
+    botLayer2Dia: 22,
+    topLayer1Count: 2,
+    topLayer1Dia: 16,
+    topLayer2Count: 0,
+    topLayer2Dia: 16,
+    stirrupLegs: 2,
+    stirrupDia: 8,
+    stirrupSpacing: 150,
+    Mdesign: 340,
+    Qdesign: 165,
+  },
+  overReinforced: {
+    label: 'Dầm dư cốt thép (Phá hoại giòn)',
+    sectionType: 'rect',
+    b: 200,
+    h: 400,
+    bf: 600,
+    hf: 100,
+    cover: 25,
+    concreteGrade: 'B20',
+    mainRebarGrade: 'CB500-V',
+    stirrupRebarGrade: 'CB240-T',
+    gammaB: 1.0,
+    loadDuration: 'short',
+    botLayer1Count: 4,
+    botLayer1Dia: 25,
+    botLayer2Count: 2,
+    botLayer2Dia: 22,
+    topLayer1Count: 2,
+    topLayer1Dia: 14,
+    topLayer2Count: 0,
+    topLayer2Dia: 14,
+    stirrupLegs: 2,
+    stirrupDia: 8,
+    stirrupSpacing: 200,
+    Mdesign: 145,
+    Qdesign: 130,
+  },
+};
+
+  global.TCVN5574 = {
+    CONCRETE_GRADES,
+    REBAR_GRADES,
+    STANDARD_DIAMETERS,
+    STIRRUP_DIAMETERS,
+    barArea,
+    getMaterialProps,
+    computeRebarGroup,
+    calculateFlexuralCapacity,
+    calculateShearCapacity,
+    designBeamReinforcement,
+    BEAM_PRESETS,
+  };
+})(window);
+
+  </script>
+  <script>
+/**
+ * Module trực quan hóa kỹ thuật bằng SVG chuẩn cho dầm BTCT theo TCVN 5574:2018:
+ * 1. Mặt cắt ngang dầm (chữ nhật / chữ T) + vùng nén x + bố trí thép + biểu đồ ứng suất quy đổi
+ * 2. Biểu đồ khả năng chịu cắt Q(c) = Qb(c) + Qsw(c) theo chiều dài hình chiếu vết nứt nghiêng c
+ */
+
+(function (global) {
+  'use strict';
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/**
+ * Vẽ mặt cắt ngang dầm tỷ lệ thực + biểu đồ ứng suất quy đổi TCVN 5574:2018
+ */
+function renderCrossSectionSVG(state, botGroup, topGroup, flex, mat) {
+  const { sectionType, b, h, bf, hf, cover, stirrupLegs, stirrupDia } = state;
+  const isT = sectionType === 't-section' && bf > b && hf > 0;
+  const drawBf = isT ? bf : b;
+  const drawHf = isT ? Math.min(hf, h) : 0;
+
+  // Khung SVG cố định viewBox 580 x 376 (tạo khoảng thở rộng giữa kích thước b và chú giải)
+  const W = 580;
+  const H = 376;
+
+  // Vùng vẽ mặt cắt bên trái: x in [52..300], y in [48..276]
+  const secBoxX = 52;
+  const secBoxY = 48;
+  const secBoxW = 246;
+  const secBoxH = 226;
+
+  const scale = Math.min(secBoxW / drawBf, secBoxH / h);
+  const pxB = b * scale;
+  const pxH = h * scale;
+  const pxBf = drawBf * scale;
+  const pxHf = drawHf * scale;
+
+  const cx = secBoxX + secBoxW / 2;
+  const topY = secBoxY + (secBoxH - pxH) / 2;
+  const botY = topY + pxH;
+  const webLeft = cx - pxB / 2;
+  const webRight = cx + pxB / 2;
+  const flangeLeft = cx - pxBf / 2;
+  const flangeRight = cx + pxBf / 2;
+
+  // Đường bao bê tông
+  let concretePath = '';
+  if (isT) {
+    concretePath = `M ${flangeLeft} ${topY} L ${flangeRight} ${topY} L ${flangeRight} ${topY + pxHf} L ${webRight} ${topY + pxHf} L ${webRight} ${botY} L ${webLeft} ${botY} L ${webLeft} ${topY + pxHf} L ${flangeLeft} ${topY + pxHf} Z`;
+  } else {
+    concretePath = `M ${webLeft} ${topY} L ${webRight} ${topY} L ${webRight} ${botY} L ${webLeft} ${botY} Z`;
+  }
+
+  // Vùng bê tông chịu nén chiều cao x
+  const xVal = flex && flex.valid ? Math.min(h, Math.max(0, flex.x)) : 0;
+  const pxX = xVal * scale;
+  const compColor = flex && flex.isOverReinforced ? '#DC2626' : '#2563EB';
+  const compFill = flex && flex.isOverReinforced ? 'rgba(220, 38, 38, 0.16)' : 'rgba(37, 99, 235, 0.14)';
+
+  // Cốt đai
+  const pxCover = Math.max(4, cover * scale);
+  const pxSw = Math.max(1.6, stirrupDia * scale);
+  const stLeft = webLeft + pxCover;
+  const stRight = webRight - pxCover;
+  const stTop = topY + pxCover;
+  const stBot = botY - pxCover;
+  const stW = Math.max(8, stRight - stLeft);
+  const stH = Math.max(8, stBot - stTop);
+
+  // Vẽ các nhánh đai bên trong nếu số nhánh > 2
+  let innerLegsSvg = '';
+  const legs = Math.max(2, Math.floor(stirrupLegs || 2));
+  if (legs > 2) {
+    for (let i = 1; i < legs - 1; i++) {
+      const lx = stLeft + (stW * i) / (legs - 1);
+      innerLegsSvg += `<line x1="${lx.toFixed(1)}" y1="${stTop.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${stBot.toFixed(1)}" stroke="#0F766E" stroke-width="${Math.min(2.6, pxSw).toFixed(1)}" stroke-dasharray="3 2" />`;
+    }
+  }
+
+  // Hàm vẽ các thanh thép dọc trong một lớp
+  const drawRebarLayer = (layer, isBottom) => {
+    let circles = '';
+    const r = Math.max(2.6, Math.min(7.5, (layer.dia * scale) / 2));
+    const cy = isBottom ? botY - layer.yCenter * scale : topY + layer.yCenter * scale;
+    const minX = stLeft + pxSw / 2 + r + 1;
+    const maxX = stRight - pxSw / 2 - r - 1;
+    const n = layer.count;
+    const fill = isBottom ? '#B91C1C' : '#1D4ED8';
+
+    for (let i = 0; i < n; i++) {
+      let bx;
+      if (n === 1) {
+        bx = cx;
+      } else {
+        bx = minX + ((maxX - minX) * i) / (n - 1);
+      }
+      circles += `<circle cx="${bx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="#FFFFFF" stroke-width="0.9" />`;
+    }
+    return circles;
+  };
+
+  let barsSvg = '';
+  botGroup.layers.forEach((l) => { barsSvg += drawRebarLayer(l, true); });
+  topGroup.layers.forEach((l) => { barsSvg += drawRebarLayer(l, false); });
+
+  // Trục trọng tâm thép kéo & thép nén
+  const asCenterY = botY - botGroup.a * scale;
+  const asPrimeCenterY = topY + topGroup.a * scale;
+
+  // ====== BIỂU ĐỒ ỨNG SUẤT QUY ĐỔI BÊN PHẢI (x in [375..555]) ======
+  const diagX = 395;
+  const diagMaxW = 92;
+  const stressBlockW = 68;
+  const naY = topY + pxX;
+
+  const rbLabel = `Rb = ${mat.concrete.Rb.toFixed(1)} MPa`;
+  const rsLabel = `Rs·As`;
+  const rscLabel = `Rsc·A's`;
+
+  // Mũi tên hợp lực (tránh chồng chữ giữa Nb và Rsc·A's khi vùng nén x nhỏ)
+  const nbY = topY + Math.max(8, pxX / 2);
+  const hasAs = botGroup.totalArea > 0;
+  const hasAsPrime = topGroup.totalArea > 0 && flex && flex.isCompressionSteelUsed;
+
+  let nbLabelY = nbY + 3.5;
+  let rscLabelY = asPrimeCenterY + 3.5;
+  if (hasAsPrime && Math.abs(nbLabelY - rscLabelY) < 15) {
+    if (asPrimeCenterY <= nbY) {
+      rscLabelY = Math.min(nbY - 7, asPrimeCenterY - 2);
+      nbLabelY = rscLabelY + 15;
+    } else {
+      nbLabelY = nbY - 4;
+      rscLabelY = nbLabelY + 15;
+    }
+  }
+  const xLabelY = pxX < 26 ? naY + 12 : naY - 4;
+
+  // Đường kích thước
+  const dimXLeft = Math.min(webLeft, flangeLeft) - 22;
+  const dimXRight = Math.max(webRight, flangeRight) + 20;
+  const dimYBot = botY + 24;
+  const dimYTop = topY - 18;
+
+  const svg = `
+  <svg viewBox="0 0 ${W} ${H}" class="eng-svg" role="img" aria-label="Mặt cắt ngang dầm và biểu đồ ứng suất TCVN 5574:2018">
+    <defs>
+      <clipPath id="concreteClip">
+        <path d="${concretePath}" />
+      </clipPath>
+      <pattern id="compHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <line x1="0" y1="0" x2="0" y2="8" stroke="${compColor}" stroke-width="1.2" stroke-opacity="0.32" />
+      </pattern>
+      <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="${compColor}" />
+      </marker>
+      <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B91C1C" />
+      </marker>
+      <marker id="dimTick" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="5" markerHeight="5" orient="auto">
+        <line x1="1" y1="5" x2="5" y2="1" stroke="#475569" stroke-width="1.2" />
+      </marker>
+    </defs>
+
+    <!-- Tiêu đề vùng -->
+    <text x="${cx}" y="18" text-anchor="middle" class="svg-title">MẶT CẮT NGANG DẦM</text>
+    <text x="${diagX + 46}" y="18" text-anchor="middle" class="svg-title">BIỂU ĐỒ ỨNG SUẤT (TTGH I)</text>
+
+    <!-- Thân bê tông -->
+    <path d="${concretePath}" fill="#F1F5F9" stroke="#1E293B" stroke-width="2" />
+
+    <!-- Vùng bê tông chịu nén (x) -->
+    ${pxX > 0 ? `
+      <g clip-path="url(#concreteClip)">
+        <rect x="${flangeLeft - 2}" y="${topY}" width="${pxBf + 4}" height="${pxX}" fill="${compFill}" />
+        <rect x="${flangeLeft - 2}" y="${topY}" width="${pxBf + 4}" height="${pxX}" fill="url(#compHatch)" />
+      </g>
+    ` : ''}
+
+    <!-- Cốt đai -->
+    <rect x="${stLeft.toFixed(1)}" y="${stTop.toFixed(1)}" width="${stW.toFixed(1)}" height="${stH.toFixed(1)}" rx="3" fill="none" stroke="#0F766E" stroke-width="${Math.min(2.6, pxSw).toFixed(1)}" />
+    ${innerLegsSvg}
+
+    <!-- Cốt thép dọc -->
+    ${barsSvg}
+
+    <!-- Đường trục trung hòa (x) kéo dài sang biểu đồ ứng suất -->
+    ${pxX > 0 ? `
+      <line x1="${Math.min(webLeft, flangeLeft) - 8}" y1="${naY.toFixed(1)}" x2="${diagX + stressBlockW + 16}" y2="${naY.toFixed(1)}" stroke="${compColor}" stroke-width="1.15" stroke-dasharray="5 3" />
+      <text x="${diagX - 8}" y="${xLabelY.toFixed(1)}" text-anchor="end" class="svg-note" fill="${compColor}">x = ${xVal.toFixed(1)}</text>
+    ` : ''}
+
+    <!-- Đường gióng mép trên và trọng tâm As -->
+    <line x1="${Math.max(webRight, flangeRight) + 4}" y1="${topY}" x2="${diagX + 8}" y2="${topY}" stroke="#CBD5E1" stroke-width="0.9" stroke-dasharray="2 2" />
+    ${hasAs ? `<line x1="${webRight + 4}" y1="${asCenterY.toFixed(1)}" x2="${diagX + 8}" y2="${asCenterY.toFixed(1)}" stroke="#CBD5E1" stroke-width="0.9" stroke-dasharray="2 2" />` : ''}
+
+    <!-- Kích thước h bên trái -->
+    <g class="svg-dim">
+      <line x1="${dimXLeft}" y1="${topY}" x2="${dimXLeft}" y2="${botY}" stroke="#475569" stroke-width="1" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
+      <line x1="${dimXLeft - 4}" y1="${topY}" x2="${Math.min(webLeft, flangeLeft) - 4}" y2="${topY}" stroke="#94A3B8" stroke-width="0.7" />
+      <line x1="${dimXLeft - 4}" y1="${botY}" x2="${webLeft - 4}" y2="${botY}" stroke="#94A3B8" stroke-width="0.7" />
+      <text x="${dimXLeft - 7}" y="${(topY + botY) / 2}" text-anchor="middle" transform="rotate(-90 ${dimXLeft - 7} ${(topY + botY) / 2})" class="svg-dim-text">h = ${h}</text>
+    </g>
+
+    <!-- Kích thước h0 bên phải mặt cắt -->
+    ${hasAs ? `
+      <g class="svg-dim">
+        <line x1="${dimXRight}" y1="${topY}" x2="${dimXRight}" y2="${asCenterY.toFixed(1)}" stroke="#475569" stroke-width="1" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
+        <text x="${dimXRight + 11}" y="${((topY + asCenterY) / 2).toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${dimXRight + 11} ${((topY + asCenterY) / 2).toFixed(1)})" class="svg-dim-text">h₀ = ${(h - botGroup.a).toFixed(0)}</text>
+      </g>
+    ` : ''}
+
+    <!-- Kích thước b bên dưới -->
+    <g class="svg-dim">
+      <line x1="${webLeft}" y1="${dimYBot}" x2="${webRight}" y2="${dimYBot}" stroke="#475569" stroke-width="1" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
+      <line x1="${webLeft}" y1="${botY + 3}" x2="${webLeft}" y2="${dimYBot + 4}" stroke="#94A3B8" stroke-width="0.7" />
+      <line x1="${webRight}" y1="${botY + 3}" x2="${webRight}" y2="${dimYBot + 4}" stroke="#94A3B8" stroke-width="0.7" />
+      <text x="${cx}" y="${dimYBot + 14}" text-anchor="middle" class="svg-dim-text">b = ${b} mm</text>
+    </g>
+
+    <!-- Kích thước cánh b'f và h'f nếu là chữ T -->
+    ${isT ? `
+      <g class="svg-dim">
+        <line x1="${flangeLeft}" y1="${dimYTop}" x2="${flangeRight}" y2="${dimYTop}" stroke="#475569" stroke-width="1" marker-start="url(#dimTick)" marker-end="url(#dimTick)" />
+        <line x1="${flangeLeft}" y1="${topY - 3}" x2="${flangeLeft}" y2="${dimYTop - 4}" stroke="#94A3B8" stroke-width="0.7" />
+        <line x1="${flangeRight}" y1="${topY - 3}" x2="${flangeRight}" y2="${dimYTop - 4}" stroke="#94A3B8" stroke-width="0.7" />
+        <text x="${cx}" y="${dimYTop - 5}" text-anchor="middle" class="svg-dim-text">b'f = ${bf} mm (h'f = ${hf})</text>
+      </g>
+    ` : ''}
+
+    <!-- === BIỂU ĐỒ ỨNG SUẤT QUY ĐỔI === -->
+    <!-- Trục thẳng đứng -->
+    <line x1="${diagX}" y1="${topY}" x2="${diagX}" y2="${botY}" stroke="#334155" stroke-width="1.4" />
+
+    <!-- Khối ứng suất nén hình chữ nhật Rb -->
+    ${pxX > 0 ? `
+      <rect x="${diagX}" y="${topY}" width="${stressBlockW}" height="${pxX}" fill="${compFill}" stroke="${compColor}" stroke-width="1.5" />
+      <text x="${diagX + stressBlockW / 2}" y="${topY - 10}" text-anchor="middle" class="svg-label-bold" fill="${compColor}">${esc(rbLabel)}</text>
+      <!-- Hợp lực nén bê tông Nb -->
+      <line x1="${diagX + stressBlockW + 30}" y1="${nbY.toFixed(1)}" x2="${diagX + stressBlockW + 4}" y2="${nbY.toFixed(1)}" stroke="${compColor}" stroke-width="2" marker-end="url(#arrowBlue)" />
+      <text x="${diagX + stressBlockW + 35}" y="${nbLabelY.toFixed(1)}" class="svg-label-bold" fill="${compColor}">Nb</text>
+    ` : ''}
+
+    <!-- Hợp lực nén cốt thép A's -->
+    ${hasAsPrime ? `
+      <line x1="${diagX + stressBlockW + 30}" y1="${asPrimeCenterY.toFixed(1)}" x2="${diagX + 4}" y2="${asPrimeCenterY.toFixed(1)}" stroke="#1D4ED8" stroke-width="1.6" stroke-dasharray="3 2" marker-end="url(#arrowBlue)" />
+      <text x="${diagX + stressBlockW + 35}" y="${rscLabelY.toFixed(1)}" class="svg-note" fill="#1D4ED8">${esc(rscLabel)}</text>
+    ` : ''}
+
+    <!-- Hợp lực kéo cốt thép As -->
+    ${hasAs ? `
+      <line x1="${diagX}" y1="${asCenterY.toFixed(1)}" x2="${diagX + diagMaxW}" y2="${asCenterY.toFixed(1)}" stroke="#B91C1C" stroke-width="2.2" marker-end="url(#arrowRed)" />
+      <text x="${diagX + diagMaxW + 6}" y="${(asCenterY + 4).toFixed(1)}" class="svg-label-bold" fill="#B91C1C">${esc(rsLabel)}</text>
+      <text x="${diagX + 8}" y="${(asCenterY - 6).toFixed(1)}" class="svg-note" fill="#991B1B">As = ${botGroup.totalArea.toFixed(0)} mm²</text>
+    ` : ''}
+
+    <!-- Chú giải phía dưới -->
+    <g transform="translate(24, ${H - 16})">
+      <circle cx="6" cy="-4" r="4" fill="#B91C1C" />
+      <text x="15" y="0" class="svg-legend">Thép kéo As (${botGroup.totalArea.toFixed(0)} mm²)</text>
+      <circle cx="176" cy="-4" r="4" fill="#1D4ED8" />
+      <text x="185" y="0" class="svg-legend">Thép nén A's (${topGroup.totalArea.toFixed(0)} mm²)</text>
+      <rect x="348" y="-9" width="12" height="9" fill="${compFill}" stroke="${compColor}" stroke-width="1" />
+      <text x="366" y="0" class="svg-legend">${flex && flex.isOverReinforced ? 'Vùng nén (ξ > ξR!)' : 'Vùng nén bê tông x'}</text>
+    </g>
+  </svg>
+  `;
+  return svg;
+}
+
+/**
+ * Vẽ biểu đồ khả năng chịu cắt Q(c) = Qb(c) + Qsw(c) theo tỷ số c/h0
+ */
+function renderShearChartSVG(shear, h0) {
+  if (!shear || !shear.curve || shear.curve.length === 0) return '';
+
+  const W = 560;
+  const H = 260;
+  const padL = 58;
+  const padR = 24;
+  const padT = 26;
+  const padB = 42;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const curve = shear.curve;
+  const minX = curve[0].cRatio;
+  const maxX = curve[curve.length - 1].cRatio;
+
+  // Tìm max Y hợp lý để đồ thị cân đối
+  const maxCurveQ = Math.max(...curve.map((p) => p.Qtotal));
+  const refVals = [maxCurveQ, shear.Qult * 1.25];
+  if (shear.Qdesign > 0 && shear.Qdesign <= maxCurveQ * 1.8) refVals.push(shear.Qdesign * 1.12);
+  if (shear.QbMax <= maxCurveQ * 1.6) refVals.push(shear.QbMax * 1.08);
+  const maxY = Math.max(10, Math.ceil(Math.max(...refVals) / 10) * 10);
+
+  const sx = (cRatio) => padL + ((cRatio - minX) / (maxX - minX)) * plotW;
+  const sy = (q) => padT + plotH - (Math.min(maxY, Math.max(0, q)) / maxY) * plotH;
+
+  const toPath = (key) => curve
+    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${sx(p.cRatio).toFixed(1)} ${sy(p[key]).toFixed(1)}`)
+    .join(' ');
+
+  // Lưới Y (4 mốc)
+  let gridSvg = '';
+  for (let i = 0; i <= 4; i++) {
+    const val = (maxY * i) / 4;
+    const y = sy(val);
+    gridSvg += `
+      <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#E2E8F0" stroke-width="1" />
+      <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="svg-axis-text">${val.toFixed(0)}</text>
+    `;
+  }
+
+  // Lưới X (c/h0)
+  const xTicks = [1.0, 1.5, 2.0, 2.5, 3.0].filter((t) => t >= minX - 0.01 && t <= maxX + 0.01);
+  xTicks.forEach((t) => {
+    const x = sx(t);
+    gridSvg += `
+      <line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="3 3" />
+      <text x="${x.toFixed(1)}" y="${padT + plotH + 16}" text-anchor="middle" class="svg-axis-text">${t.toFixed(1)}h₀</text>
+    `;
+  });
+
+  // Vùng hợp lệ c in [h0, 2*h0] khi có cốt đai hiệu dụng
+  const zoneX1 = sx(Math.max(minX, 1.0));
+  const zoneX2 = sx(Math.min(maxX, 2.0));
+
+  // Điểm c nguy hiểm nhất
+  const critRatio = Math.min(maxX, Math.max(minX, shear.cRatio));
+  const cx = sx(critRatio);
+  const cy = sy(shear.Qbsw);
+
+  // Đường Q thiết kế
+  const qDesignLine = shear.Qdesign > 0 && shear.Qdesign <= maxY
+    ? `
+      <line x1="${padL}" y1="${sy(shear.Qdesign).toFixed(1)}" x2="${W - padR}" y2="${sy(shear.Qdesign).toFixed(1)}" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="6 3" />
+      <text x="${W - padR - 4}" y="${(sy(shear.Qdesign) - 5).toFixed(1)}" text-anchor="end" class="svg-note" fill="#DC2626">Q = ${shear.Qdesign.toFixed(1)} kN</text>
+    `
+    : '';
+
+  // Đường Qb,max (nếu nằm trong khung)
+  const qbMaxLine = shear.QbMax <= maxY
+    ? `
+      <line x1="${padL}" y1="${sy(shear.QbMax).toFixed(1)}" x2="${W - padR}" y2="${sy(shear.QbMax).toFixed(1)}" stroke="#7C3AED" stroke-width="1.4" stroke-dasharray="4 3" />
+      <text x="${padL + 6}" y="${(sy(shear.QbMax) - 5).toFixed(1)}" class="svg-note" fill="#6D28D9">0.3·Rb·b·h₀ = ${shear.QbMax.toFixed(1)} kN</text>
+    `
+    : '';
+
+  return `
+  <svg viewBox="0 0 ${W} ${H}" class="eng-svg" role="img" aria-label="Biểu đồ khả năng chịu cắt theo chiều dài hình chiếu vết nứt nghiêng c">
+    <!-- Vùng tìm cực trị [h0, 2h0] -->
+    ${shear.hasEffectiveStirrups ? `
+      <rect x="${zoneX1.toFixed(1)}" y="${padT}" width="${Math.max(0, zoneX2 - zoneX1).toFixed(1)}" height="${plotH}" fill="rgba(15, 118, 110, 0.06)" />
+    ` : ''}
+
+    ${gridSvg}
+
+    <!-- Trục tọa độ -->
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1.4" />
+    <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="1.4" />
+
+    <!-- Đường Qb(c), Qsw(c), và Tổng Qb + Qsw -->
+    <path d="${toPath('Qb')}" fill="none" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="5 3" />
+    ${shear.hasEffectiveStirrups ? `<path d="${toPath('Qsw')}" fill="none" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="3 3" />` : ''}
+    <path d="${toPath('Qtotal')}" fill="none" stroke="#0F172A" stroke-width="2.4" />
+
+    ${qbMaxLine}
+    ${qDesignLine}
+
+    <!-- Điểm nguy hiểm nhất c_cr -->
+    <line x1="${cx.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${padT + plotH}" stroke="#0F172A" stroke-width="1" stroke-dasharray="2 2" />
+    <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.8" />
+    <rect x="${Math.min(W - padR - 148, Math.max(padL + 6, cx - 64)).toFixed(1)}" y="${Math.max(padT + 4, cy - 32).toFixed(1)}" width="144" height="22" rx="4" fill="#0F172A" fill-opacity="0.9" />
+    <text x="${Math.min(W - padR - 76, Math.max(padL + 78, cx + 8)).toFixed(1)}" y="${Math.max(padT + 19, cy - 17).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="11" font-family="JetBrains Mono, monospace">c=${shear.cCritical.toFixed(0)}mm → ${shear.Qbsw.toFixed(1)} kN</text>
+
+    <!-- Nhãn trục -->
+    <text x="16" y="${padT + plotH / 2}" text-anchor="middle" transform="rotate(-90 16 ${padT + plotH / 2})" class="svg-axis-label">Lực cắt Q (kN)</text>
+    <text x="${padL + plotW / 2}" y="${H - 8}" text-anchor="middle" class="svg-axis-label">Hình chiếu tiết diện nghiêng c (h₀ = ${h0.toFixed(0)} mm)</text>
+
+    <!-- Chú giải góc trên phải -->
+    <g transform="translate(${padL + 8}, 14)">
+      <line x1="0" y1="-3" x2="16" y2="-3" stroke="#0F172A" stroke-width="2.4" />
+      <text x="20" y="1" class="svg-legend">Qb + Qsw</text>
+      <line x1="92" y1="-3" x2="108" y2="-3" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="4 2" />
+      <text x="112" y="1" class="svg-legend">Qb (Bê tông)</text>
+      <line x1="202" y1="-3" x2="218" y2="-3" stroke="#0F766E" stroke-width="1.6" stroke-dasharray="3 2" />
+      <text x="222" y="1" class="svg-legend">Qsw (Cốt đai)</text>
+    </g>
+  </svg>
+  `;
+}
+
+  global.BeamVisualizer = {
+    renderCrossSectionSVG,
+    renderShearChartSVG,
+  };
+})(window);
+
+  </script>
+  <script>
+(function () {
+  'use strict';
+
+  const TCVN = window.TCVN5574;
+  const VIZ = window.BeamVisualizer;
+
+  // Trạng thái ứng dụng mặc định (Dầm nhà dân dụng 220×400)
+  const state = {
+    mode: 'check', // 'check' | 'design'
+    ...TCVN.BEAM_PRESETS.residential,
+    designA: 40,
+    designAPrime: 40,
+  };
+
+  // DOM helpers
+  const $ = (id) => document.getElementById(id);
+
+  function populateDiameterSelects() {
+    const mainDias = [10, 12, 14, 16, 18, 20, 22, 25, 28, 32];
+    const stirrupDias = TCVN.STIRRUP_DIAMETERS;
+
+    ['selBot1Dia', 'selBot2Dia', 'selTop1Dia', 'selTop2Dia'].forEach((id) => {
+      const sel = $(id);
+      sel.innerHTML = mainDias
+        .map((d) => `<option value="${d}">${d} mm</option>`)
+        .join('');
+    });
+
+    $('selStirrupDia').innerHTML = stirrupDias
+      .map((d) => `<option value="${d}">Ø${d}</option>`)
+      .join('');
+  }
+
+  function syncInputsFromState() {
+    $('inpB').value = state.b;
+    $('inpH').value = state.h;
+    $('inpBf').value = state.bf;
+    $('inpHf').value = state.hf;
+    $('inpCover').value = state.cover;
+
+    $('selConcrete').value = state.concreteGrade;
+    $('inpGammaB').value = state.gammaB;
+    $('selMainRebar').value = state.mainRebarGrade;
+    $('selStirrupRebar').value = state.stirrupRebarGrade;
+    $('selLoadDuration').value = state.loadDuration;
+
+    $('inpBot1Count').value = state.botLayer1Count;
+    $('selBot1Dia').value = state.botLayer1Dia;
+    $('inpBot2Count').value = state.botLayer2Count;
+    $('selBot2Dia').value = state.botLayer2Dia;
+
+    $('inpTop1Count').value = state.topLayer1Count;
+    $('selTop1Dia').value = state.topLayer1Dia;
+    $('inpTop2Count').value = state.topLayer2Count;
+    $('selTop2Dia').value = state.topLayer2Dia;
+
+    $('inpStirrupLegs').value = state.stirrupLegs;
+    $('selStirrupDia').value = state.stirrupDia;
+    $('inpStirrupSpacing').value = state.stirrupSpacing;
+
+    $('inpM').value = state.Mdesign;
+    $('inpQ').value = state.Qdesign;
+    $('inpDesignA').value = state.designA;
+    $('inpDesignAPrime').value = state.designAPrime;
+
+    // Section toggle UI
+    document.querySelectorAll('#sectionTypeControl .seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.section === state.sectionType);
+    });
+    $('tFlangeFields').classList.toggle('hidden', state.sectionType !== 't-section');
+
+    // Gamma_b pills
+    document.querySelectorAll('[data-gammab]').forEach((btn) => {
+      btn.classList.toggle('active', Math.abs(parseFloat(btn.dataset.gammab) - state.gammaB) < 0.001);
+    });
+
+    // Mode tabs
+    const isCheck = state.mode === 'check';
+    $('tabCheck').classList.toggle('active', isCheck);
+    $('tabCheck').setAttribute('aria-selected', String(isCheck));
+    $('tabDesign').classList.toggle('active', !isCheck);
+    $('tabDesign').setAttribute('aria-selected', String(!isCheck));
+
+    $('checkModeView').classList.toggle('hidden', !isCheck);
+    $('designModeView').classList.toggle('hidden', isCheck);
+    $('rebarInputCard').classList.toggle('hidden', !isCheck);
+    $('designExtraInputs').classList.toggle('hidden', isCheck);
+    $('forcesTitle').textContent = isCheck
+      ? '4. Nội lực tính toán (Kiểm tra)'
+      : '3. Nội lực thiết kế đầu vào';
+  }
+
+  function readStateFromInputs() {
+    state.b = Math.max(50, Number($('inpB').value) || 200);
+    state.h = Math.max(100, Number($('inpH').value) || 400);
+    state.bf = Math.max(state.b, Number($('inpBf').value) || state.b);
+    state.hf = Math.max(40, Math.min(state.h - 20, Number($('inpHf').value) || 100));
+    state.cover = Math.max(10, Number($('inpCover').value) || 25);
+
+    state.concreteGrade = $('selConcrete').value;
+    state.gammaB = Math.max(0.5, Math.min(1.5, Number($('inpGammaB').value) || 1.0));
+    state.mainRebarGrade = $('selMainRebar').value;
+    state.stirrupRebarGrade = $('selStirrupRebar').value;
+    state.loadDuration = $('selLoadDuration').value;
+
+    state.botLayer1Count = Math.max(0, Math.floor(Number($('inpBot1Count').value) || 0));
+    state.botLayer1Dia = Number($('selBot1Dia').value) || 18;
+    state.botLayer2Count = Math.max(0, Math.floor(Number($('inpBot2Count').value) || 0));
+    state.botLayer2Dia = Number($('selBot2Dia').value) || 18;
+
+    state.topLayer1Count = Math.max(0, Math.floor(Number($('inpTop1Count').value) || 0));
+    state.topLayer1Dia = Number($('selTop1Dia').value) || 16;
+    state.topLayer2Count = Math.max(0, Math.floor(Number($('inpTop2Count').value) || 0));
+    state.topLayer2Dia = Number($('selTop2Dia').value) || 16;
+
+    state.stirrupLegs = Math.max(1, Math.floor(Number($('inpStirrupLegs').value) || 2));
+    state.stirrupDia = Number($('selStirrupDia').value) || 8;
+    state.stirrupSpacing = Math.max(30, Number($('inpStirrupSpacing').value) || 150);
+
+    state.Mdesign = Math.max(0, Number($('inpM').value) || 0);
+    state.Qdesign = Math.max(0, Number($('inpQ').value) || 0);
+    state.designA = Math.max(20, Number($('inpDesignA').value) || 40);
+    state.designAPrime = Math.max(20, Number($('inpDesignAPrime').value) || 40);
+  }
+
+  function formatRebarDesc(c1, d1, c2, d2) {
+    const parts = [];
+    if (c1 > 0) parts.push(`${c1}Ø${d1}`);
+    if (c2 > 0) parts.push(`${c2}Ø${d2}`);
+    return parts.length ? parts.join(' + ') : 'Không bố trí';
+  }
+
+  function renderMaterialChips(mat) {
+    $('matChips').innerHTML = `
+      <div class="mat-chip"><span>Rb (MPa)</span><span>${mat.concrete.Rb.toFixed(2)}</span></div>
+      <div class="mat-chip"><span>Rbt (MPa)</span><span>${mat.concrete.Rbt.toFixed(2)}</span></div>
+      <div class="mat-chip"><span>Eb (GPa)</span><span>${(mat.concrete.Eb / 1000).toFixed(1)}</span></div>
+      <div class="mat-chip"><span>Rs / Rsc</span><span>${mat.mainRebar.Rs} / ${mat.mainRebar.Rsc}</span></div>
+      <div class="mat-chip"><span>Rsw (MPa)</span><span>${mat.stirrupRebar.Rsw}</span></div>
+      <div class="mat-chip"><span>ξR / αR</span><span>${mat.xiR.toFixed(3)} / ${mat.alphaR.toFixed(3)}</span></div>
+    `;
+  }
+
+  function renderKPIs(flex, shear) {
+    const flexUtil = Number.isFinite(flex.utilization) ? flex.utilization : 999;
+    const shearUtil = Number.isFinite(shear.utilization) ? shear.utilization : 999;
+
+    const flexStatus = flex.Mdesign === 0
+      ? 'neutral'
+      : (flex.isSafe ? (flexUtil > 90 ? 'warn' : 'pass') : 'fail');
+    const flexBadge = flex.Mdesign === 0
+      ? '<span class="badge badge-neutral">Chưa nhập M</span>'
+      : (flex.isSafe ? '<span class="badge badge-pass">ĐẠT</span>' : '<span class="badge badge-fail">KHÔNG ĐẠT</span>');
+
+    const shearStatus = shear.Qdesign === 0
+      ? 'neutral'
+      : (shear.isSafe ? (shearUtil > 90 ? 'warn' : 'pass') : 'fail');
+    const shearBadge = shear.Qdesign === 0
+      ? '<span class="badge badge-neutral">Chưa nhập Q</span>'
+      : (shear.isSafe ? '<span class="badge badge-pass">ĐẠT</span>' : '<span class="badge badge-fail">KHÔNG ĐẠT</span>');
+
+    const xiStatus = flex.isOverReinforced ? 'fail' : 'pass';
+    const xiBadge = flex.isOverReinforced
+      ? '<span class="badge badge-fail">Phá hoại giòn</span>'
+      : '<span class="badge badge-pass">Phá hoại dẻo</span>';
+
+    const muStatus = !flex.muOk ? 'warn' : (flex.isOverReinforced ? 'fail' : 'pass');
+    const muBadge = !flex.muOk
+      ? '<span class="badge badge-warn">μ &lt; μ_min</span>'
+      : '<span class="badge badge-pass">Hợp lệ</span>';
+
+    const barClass = (pct, ok) => (!ok ? 'fail' : pct > 90 ? 'warn' : '');
+
+    $('kpiGrid').innerHTML = `
+      <div class="kpi-card status-${flexStatus}">
+        <div class="kpi-top">
+          <span class="kpi-label">Khả năng chịu uốn M_ult</span>
+          ${flexBadge}
+        </div>
+        <div class="kpi-value">${flex.Mult.toFixed(2)}<span class="kpi-unit">kN·m</span></div>
+        <div class="kpi-sub">
+          ${flex.Mdesign > 0 ? `M / M_ult = ${flex.Mdesign.toFixed(1)} / ${flex.Mult.toFixed(1)} (${Math.min(999, flexUtil).toFixed(1)}%)` : 'Nhập M để kiểm tra hệ số an toàn'}
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${barClass(flexUtil, flex.isSafe)}" style="width: ${Math.min(100, flex.Mdesign > 0 ? flexUtil : 0).toFixed(1)}%"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card status-${shearStatus}">
+        <div class="kpi-top">
+          <span class="kpi-label">Khả năng chịu cắt Q_ult</span>
+          ${shearBadge}
+        </div>
+        <div class="kpi-value">${shear.Qult.toFixed(2)}<span class="kpi-unit">kN</span></div>
+        <div class="kpi-sub">
+          ${shear.Qdesign > 0 ? `Q / Q_ult = ${shear.Qdesign.toFixed(1)} / ${shear.Qult.toFixed(1)} (${Math.min(999, shearUtil).toFixed(1)}%)` : `Qb=${shear.Qb.toFixed(1)} + Qsw=${shear.Qsw.toFixed(1)} kN`}
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill ${barClass(shearUtil, shear.isSafe)}" style="width: ${Math.min(100, shear.Qdesign > 0 ? shearUtil : 0).toFixed(1)}%"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card status-${xiStatus}">
+        <div class="kpi-top">
+          <span class="kpi-label">Chiều cao vùng nén ξ = x/h₀</span>
+          ${xiBadge}
+        </div>
+        <div class="kpi-value">${flex.xi.toFixed(3)}<span class="kpi-unit">/ ξR=${flex.xiR.toFixed(3)}</span></div>
+        <div class="kpi-sub">x = ${flex.x.toFixed(1)} mm (xR = ${flex.xR.toFixed(1)} mm)</div>
+        <div class="progress-track">
+          <div class="progress-fill ${flex.isOverReinforced ? 'fail' : (flex.xi / flex.xiR > 0.85 ? 'warn' : '')}" style="width: ${Math.min(100, (flex.xi / flex.xiR) * 100).toFixed(1)}%"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card status-${muStatus}">
+        <div class="kpi-top">
+          <span class="kpi-label">Hàm lượng thép kéo μ</span>
+          ${muBadge}
+        </div>
+        <div class="kpi-value">${flex.mu.toFixed(2)}<span class="kpi-unit">%</span></div>
+        <div class="kpi-sub">μ_min = ${flex.muMin.toFixed(2)}% · Qb,max = ${shear.QbMax.toFixed(0)} kN</div>
+        <div class="progress-track">
+          <div class="progress-fill ${!flex.muOk ? 'warn' : (flex.isOverReinforced ? 'fail' : '')}" style="width: ${Math.min(100, (flex.mu / Math.max(0.5, flex.muMax)) * 100).toFixed(1)}%"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderChecklist(flex, shear) {
+    const items = [];
+
+    // 1. Điều kiện bền chịu uốn
+    if (flex.Mdesign > 0) {
+      items.push({
+        type: flex.isSafe ? 'pass' : 'fail',
+        title: `Độ bền chịu uốn (Mục 8.1.2.4): M ${flex.isSafe ? '≤' : '>'} M_ult`,
+        detail: `M = ${flex.Mdesign.toFixed(2)} kN·m ${flex.isSafe ? '≤' : '>'} M_ult = ${flex.Mult.toFixed(2)} kN·m (Tỷ số sử dụng ${flex.utilization.toFixed(1)}%)`,
+      });
+    } else {
+      items.push({
+        type: 'pass',
+        title: 'Khả năng chịu uốn giới hạn M_ult (Mục 8.1.2.4)',
+        detail: `M_ult = ${flex.Mult.toFixed(2)} kN·m (${flex.caseDesc})`,
+      });
+    }
+
+    // 2. Điều kiện phá hoại dẻo x <= xR
+    items.push({
+      type: flex.isOverReinforced ? 'fail' : 'pass',
+      title: `Điều kiện phá hoại dẻo (Mục 8.1.2.3): ξ ${flex.isOverReinforced ? '>' : '≤'} ξR`,
+      detail: flex.isOverReinforced
+        ? `x_tt = ${flex.xRaw.toFixed(1)} mm > xR = ${flex.xR.toFixed(1)} mm — Dư cốt thép chịu kéo! Cần tăng b×h, nâng cấp bền bê tông hoặc bổ sung cốt nén A's.`
+        : `ξ = ${flex.xi.toFixed(3)} ≤ ξR = ${flex.xiR.toFixed(3)} (x = ${flex.x.toFixed(1)} mm ≤ xR = ${flex.xR.toFixed(1)} mm) — Đảm bảo phá hoại dẻo.`,
+    });
+
+    // 3. Hàm lượng cốt thép tối thiểu
+    items.push({
+      type: flex.muOk ? 'pass' : 'warn',
+      title: `Hàm lượng cốt thép tối thiểu (Mục 10.3.3): μ ${flex.muOk ? '≥' : '<'} 0.10%`,
+      detail: `μ = ${flex.mu.toFixed(3)}% (giới hạn cốt đơn μ_max ≈ ${flex.muMax.toFixed(2)}%).`,
+    });
+
+    // 4. Điều kiện nén vỡ dải bê tông bụng dầm
+    const strutOk = shear.Qdesign <= shear.QbMax;
+    items.push({
+      type: strutOk ? 'pass' : 'fail',
+      title: `Kiểm tra nén vỡ bê tông bụng (Mục 8.1.3.2): Q ≤ 0.3·Rb·b·h₀`,
+      detail: `Q = ${shear.Qdesign.toFixed(1)} kN ${strutOk ? '≤' : '>'} Q_b,max = ${shear.QbMax.toFixed(1)} kN (${shear.strutUtilization.toFixed(1)}%).`,
+    });
+
+    // 5. Điều kiện bền chịu cắt tiết diện nghiêng
+    if (shear.Qdesign > 0) {
+      items.push({
+        type: shear.isSafe ? 'pass' : 'fail',
+        title: `Độ bền chịu cắt tiết diện nghiêng (Mục 8.1.3.3): Q ${shear.isSafe ? '≤' : '>'} Q_ult`,
+        detail: `Q = ${shear.Qdesign.toFixed(1)} kN ${shear.isSafe ? '≤' : '>'} Q_ult = ${shear.Qult.toFixed(1)} kN (Qb = ${shear.Qb.toFixed(1)} kN, Qsw = ${shear.Qsw.toFixed(1)} kN tại c = ${shear.cCritical.toFixed(0)} mm).`,
+      });
+    } else {
+      items.push({
+        type: 'pass',
+        title: 'Khả năng chịu cắt giới hạn Q_ult (Mục 8.1.3.3)',
+        detail: `Q_ult = ${shear.Qult.toFixed(1)} kN (Qb = ${shear.Qb.toFixed(1)} kN + Qsw = ${shear.Qsw.toFixed(1)} kN tại c = ${shear.cCritical.toFixed(0)} mm).`,
+      });
+    }
+
+    // 6. Cường độ cốt đai & bước cốt đai cấu tạo
+    const swDetailingOk = state.stirrupSpacing <= shear.swMaxDetailing;
+    const swCalcOk = shear.Qdesign <= 0 || state.stirrupSpacing <= shear.swMaxCalc;
+    const stirrupAllOk = shear.hasEffectiveStirrups && swDetailingOk && swCalcOk;
+    items.push({
+      type: stirrupAllOk ? 'pass' : 'warn',
+      title: `Cấu tạo & mật độ cốt đai (Mục 8.1.3.3.1 & 10.3.4)`,
+      detail: `qsw = ${shear.qsw.toFixed(1)} N/mm (${shear.hasEffectiveStirrups ? '≥' : '<'} 0.25·Rbt·b = ${shear.qswMin.toFixed(1)}); bước s = ${state.stirrupSpacing} mm (s_ct,max = ${shear.swMaxDetailing.toFixed(0)} mm${shear.Qdesign > 0 ? `, sw,max = ${shear.swMaxCalc.toFixed(0)} mm` : ''}).`,
+    });
+
+    const hasFail = items.some((x) => x.type === 'fail');
+    const hasWarn = items.some((x) => x.type === 'warn');
+    const verdictEl = $('overallVerdictBadge');
+    if (hasFail) {
+      verdictEl.innerHTML = '<span class="badge badge-fail">CÓ HẠNG MỤC KHÔNG ĐẠT</span>';
+    } else if (hasWarn) {
+      verdictEl.innerHTML = '<span class="badge badge-warn">ĐẠT CHỊU LỰC · LƯU Ý CẤU TẠO</span>';
+    } else {
+      verdictEl.innerHTML = '<span class="badge badge-pass">TẤT CẢ ĐẠT YÊU CẦU</span>';
+    }
+
+    const icons = { pass: '✓', warn: '!', fail: '✕' };
+    $('checkList').innerHTML = items
+      .map(
+        (it) => `
+      <div class="check-item ${it.type}">
+        <span class="check-icon">${icons[it.type]}</span>
+        <div class="check-content">
+          <strong>${it.title}</strong>
+          <span>${it.detail}</span>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
+  function renderCalculationReport(mat, botGroup, topGroup, flex, shear) {
+    const botDesc = formatRebarDesc(state.botLayer1Count, state.botLayer1Dia, state.botLayer2Count, state.botLayer2Dia);
+    const topDesc = formatRebarDesc(state.topLayer1Count, state.topLayer1Dia, state.topLayer2Count, state.topLayer2Dia);
+    const swDesc = `${state.stirrupLegs} nhánh Ø${state.stirrupDia} a${state.stirrupSpacing}`;
+
+    let flexFormulaLine = '';
+    if (flex.caseCode === 'RECT_SINGLE' || flex.caseCode === 'RECT_DOUBLE') {
+      flexFormulaLine = `M_ult = Rb·b·x·(h₀ - 0.5x) + Rsc·A's·(h₀ - a') = ${mat.concrete.Rb.toFixed(2)}×${state.b}×${flex.x.toFixed(1)}×(${flex.h0.toFixed(1)} - 0.5×${flex.x.toFixed(1)}) + ${mat.mainRebar.Rsc}×${topGroup.totalArea.toFixed(0)}×(${flex.h0.toFixed(1)} - ${topGroup.a.toFixed(1)}) = ${flex.Mult.toFixed(2)} kN·m`;
+    } else if (flex.caseCode === 'RECT_OVER') {
+      flexFormulaLine = `M_ult = αR·Rb·b·h₀² + Rsc·A's·(h₀ - a') = ${flex.alphaR.toFixed(3)}×${mat.concrete.Rb.toFixed(2)}×${state.b}×${flex.h0.toFixed(1)}² + ${mat.mainRebar.Rsc}×${topGroup.totalArea.toFixed(0)}×(${flex.h0.toFixed(1)} - ${topGroup.a.toFixed(1)}) = ${flex.Mult.toFixed(2)} kN·m`;
+    } else if (flex.caseCode === 'RECT_X_LT_2AP' || flex.caseCode === 'T_FLANGE_X_LT_2AP') {
+      flexFormulaLine = `Do x < 2a' ⇒ M_ult = Rs·As·(h₀ - a') = ${mat.mainRebar.Rs}×${botGroup.totalArea.toFixed(0)}×(${flex.h0.toFixed(1)} - ${topGroup.a.toFixed(1)}) = ${flex.Mult.toFixed(2)} kN·m`;
+    } else if (flex.caseCode === 'RECT_IGNORE_COMP' || flex.caseCode === 'T_FLANGE_IGNORE_COMP') {
+      flexFormulaLine = `Bỏ qua A's (do x < 2a') ⇒ M_ult = Rb·b_eff·x·(h₀ - 0.5x) = ${flex.Mult.toFixed(2)} kN·m`;
+    } else if (flex.caseCode.startsWith('T_FLANGE')) {
+      flexFormulaLine = `TH1 (qua cánh): M_ult = Rb·b'f·x·(h₀ - 0.5x) + Rsc·A's·(h₀ - a') = ${flex.Mult.toFixed(2)} kN·m`;
+    } else if (flex.caseCode.startsWith('T_WEB')) {
+      flexFormulaLine = `TH2 (qua sườn): M_ult = Rb·b·x·(h₀ - 0.5x) + Rb·(b'f - b)·h'f·(h₀ - 0.5h'f) + Rsc·A's·(h₀ - a') = ${flex.Mult.toFixed(2)} kN·m`;
+    } else {
+      flexFormulaLine = `M_ult = ${flex.Mult.toFixed(2)} kN·m`;
+    }
+
+    const extraNotes = [...flex.notes, ...shear.notes];
+
+    $('calcReport').innerHTML = `
+      <div class="report-section">
+        <h3>1. Thông số đầu vào &amp; Đặc trưng vật liệu</h3>
+        <table class="report-table">
+          <tr>
+            <td>Tiết diện dầm</td>
+            <td>${flex.isT ? `Chữ T: b = ${state.b} mm, h = ${state.h} mm, b'f = ${state.bf} mm, h'f = ${state.hf} mm` : `Chữ nhật: b × h = ${state.b} × ${state.h} mm`} (c₀ = ${state.cover} mm)</td>
+            <td>Hình học</td>
+          </tr>
+          <tr>
+            <td>Bê tông ${mat.concrete.name} (γ_b = ${mat.concrete.gammaB.toFixed(2)})</td>
+            <td>Rb = ${mat.concrete.Rb.toFixed(2)} MPa; Rbt = ${mat.concrete.Rbt.toFixed(2)} MPa; Eb = ${(mat.concrete.Eb / 1000).toFixed(1)} GPa; ε_b2 = ${mat.eb2}</td>
+            <td>Bảng 7, 10</td>
+          </tr>
+          <tr>
+            <td>Cốt thép dọc ${mat.mainRebar.name}</td>
+            <td>Rs = ${mat.mainRebar.Rs} MPa; Rsc = ${mat.mainRebar.Rsc} MPa; Es = 200 GPa</td>
+            <td>Bảng 13</td>
+          </tr>
+          <tr>
+            <td>Cốt thép đai ${mat.stirrupRebar.name}</td>
+            <td>Rsw = ${mat.stirrupRebar.Rsw} MPa; Bố trí: ${swDesc} (Asw = ${shear.Asw.toFixed(1)} mm²)</td>
+            <td>Bảng 13</td>
+          </tr>
+          <tr>
+            <td>Cốt thép dọc bố trí</td>
+            <td>Chịu kéo As = ${botDesc} (${botGroup.totalArea.toFixed(1)} mm², a = ${botGroup.a.toFixed(1)} mm)<br/>Chịu nén A's = ${topDesc} (${topGroup.totalArea.toFixed(1)} mm², a' = ${topGroup.a.toFixed(1)} mm)</td>
+            <td>h₀ = ${flex.h0.toFixed(1)} mm</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="report-section">
+        <h3>2. Tính toán khả năng chịu uốn trên tiết diện thẳng góc (Mục 8.1.2)</h3>
+        <table class="report-table">
+          <tr>
+            <td>Chiều cao tương đối giới hạn ξR</td>
+            <td>ξR = 0.8 / (1 + ε_s,el / ε_b2) = 0.8 / (1 + ${(mat.epsSel).toFixed(5)} / ${mat.eb2}) = <strong>${flex.xiR.toFixed(4)}</strong> (αR = ${flex.alphaR.toFixed(4)})</td>
+            <td>Mục 8.1.2.3.1</td>
+          </tr>
+          <tr>
+            <td>Trường hợp làm việc</td>
+            <td>${flex.caseDesc}</td>
+            <td>Mục 8.1.2.4</td>
+          </tr>
+          <tr>
+            <td>Chiều cao vùng bê tông chịu nén</td>
+            <td>x = <strong>${flex.x.toFixed(1)} mm</strong> (x_tt = ${flex.xRaw.toFixed(1)} mm; xR = ξR·h₀ = ${flex.xR.toFixed(1)} mm; ξ = ${flex.xi.toFixed(3)})</td>
+            <td>${flex.isOverReinforced ? 'ξ > ξR' : 'ξ ≤ ξR'}</td>
+          </tr>
+          <tr>
+            <td>Hàm lượng cốt thép chịu kéo</td>
+            <td>μ = As / (b·h₀) = ${botGroup.totalArea.toFixed(1)} / (${state.b}×${flex.h0.toFixed(1)}) = <strong>${flex.mu.toFixed(3)}%</strong> (μ_min = 0.10%)</td>
+            <td>Mục 10.3.3</td>
+          </tr>
+        </table>
+        <div class="formula-highlight">${flexFormulaLine}</div>
+      </div>
+
+      <div class="report-section">
+        <h3>3. Tính toán khả năng chịu cắt trên tiết diện nghiêng (Mục 8.1.3)</h3>
+        <table class="report-table">
+          <tr>
+            <td>Điều kiện nén vỡ dải bê tông</td>
+            <td>Q_b,max = 0.3 · Rb · b · h₀ = 0.3 × ${mat.concrete.Rb.toFixed(2)} × ${state.b} × ${flex.h0.toFixed(1)} = <strong>${shear.QbMax.toFixed(2)} kN</strong></td>
+            <td>CT (74)</td>
+          </tr>
+          <tr>
+            <td>Cường độ cốt đai q_sw</td>
+            <td>q_sw = Rsw · Asw / s = ${mat.stirrupRebar.Rsw} × ${shear.Asw.toFixed(1)} / ${state.stirrupSpacing} = <strong>${shear.qsw.toFixed(2)} N/mm</strong> (0.25·Rbt·b = ${shear.qswMin.toFixed(2)} N/mm)</td>
+            <td>Mục 8.1.3.3.1</td>
+          </tr>
+          <tr>
+            <td>Hình chiếu vết nứt nguy hiểm c</td>
+            <td>c = <strong>${shear.cCritical.toFixed(1)} mm</strong> (${shear.cRatio.toFixed(2)}·h₀) ${shear.hasEffectiveStirrups ? '∈ [h₀, 2h₀]' : '(không kể Qsw)'}</td>
+            <td>Tối ưu Q(c)</td>
+          </tr>
+          <tr>
+            <td>Khả năng chịu cắt của bê tông Qb</td>
+            <td>Qb = 1.5·Rbt·b·h₀² / c = <strong>${shear.Qb.toFixed(2)} kN</strong> (giới hạn [${shear.QbMinLimit.toFixed(1)}; ${shear.QbMaxLimit.toFixed(1)}] kN)</td>
+            <td>CT (78)</td>
+          </tr>
+          <tr>
+            <td>Khả năng chịu cắt của cốt đai Qsw</td>
+            <td>Qsw = 0.75 · q_sw · c = ${shear.hasEffectiveStirrups ? `0.75 × ${shear.qsw.toFixed(2)} × ${shear.cCritical.toFixed(1)} = ` : ''}<strong>${shear.Qsw.toFixed(2)} kN</strong></td>
+            <td>CT (80)</td>
+          </tr>
+        </table>
+        <div class="formula-highlight">
+          Q_ult = min(Q_b,max ; Qb + Qsw) = min(${shear.QbMax.toFixed(2)} ; ${shear.Qb.toFixed(2)} + ${shear.Qsw.toFixed(2)}) = <strong>${shear.Qult.toFixed(2)} kN</strong>
+        </div>
+      </div>
+
+      ${extraNotes.length ? `
+        <div class="report-section">
+          <h3>4. Ghi chú &amp; Khuyến nghị kỹ thuật</h3>
+          <ul style="margin: 6px 0 0 18px; padding: 0; color: var(--text-secondary);">
+            ${extraNotes.map((n) => `<li style="margin-bottom: 4px;">${n}</li>`).join('')}
+          </ul>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderDesignMode(mat) {
+    const res = TCVN.designBeamReinforcement(
+      {
+        sectionType: state.sectionType,
+        b: state.b,
+        h: state.h,
+        bf: state.bf,
+        hf: state.hf,
+        a: state.designA,
+        aPrime: state.designAPrime,
+        Mdesign: state.Mdesign,
+        Qdesign: state.Qdesign,
+        stirrupLegs: state.stirrupLegs,
+        stirrupDia: state.stirrupDia,
+      },
+      mat
+    );
+
+    $('designCaseBadge').textContent = res.needsDoubleRebar ? 'Cốt thép kép (αm > αR)' : 'Cốt thép đơn (αm ≤ αR)';
+
+    $('designResultBody').innerHTML = `
+      <div class="design-summary-grid">
+        <div class="design-box">
+          <div class="label">Cốt thép chịu kéo yêu cầu A_s</div>
+          <div class="val">${res.AsDesign.toFixed(0)} <span style="font-size:13px;font-weight:500;">mm²</span></div>
+          <div class="hint">Tính toán: ${res.AsReq.toFixed(0)} mm² · Tối thiểu (0.1%): ${res.AsMin.toFixed(0)} mm²</div>
+        </div>
+        <div class="design-box">
+          <div class="label">Cốt thép chịu nén yêu cầu A'_s</div>
+          <div class="val">${res.AsPrimeReq.toFixed(0)} <span style="font-size:13px;font-weight:500;">mm²</span></div>
+          <div class="hint">${res.needsDoubleRebar ? 'Bắt buộc đặt cốt kép hoặc tăng tiết diện' : 'Không yêu cầu tính toán (đặt theo cấu tạo)'}</div>
+        </div>
+        <div class="design-box">
+          <div class="label">Hệ số α_m / α_R</div>
+          <div class="val">${res.alphaM.toFixed(3)} <span style="font-size:13px;font-weight:500;">/ ${res.alphaR.toFixed(3)}</span></div>
+          <div class="hint">h₀ = ${res.h0.toFixed(0)} mm · ξ = ${res.xi.toFixed(3)} (ξR = ${res.xiR.toFixed(3)})</div>
+        </div>
+      </div>
+      <div class="formula-highlight">${res.designCase}</div>
+    `;
+
+    if (res.suggestions.length === 0) {
+      $('designSuggestionsBody').innerHTML = `<p style="color:var(--fail);margin:0;">Diện tích cốt thép yêu cầu quá lớn (${res.AsDesign.toFixed(0)} mm²) cho 1 phương án thanh đơn giản. Nên tăng kích thước tiết diện b×h hoặc cấp bền bê tông.</p>`;
+    } else {
+      $('designSuggestionsBody').innerHTML = `
+        <table class="suggestion-table">
+          <thead>
+            <tr>
+              <th>Phương án bố trí</th>
+              <th>Diện tích A_s chọn</th>
+              <th>Chênh lệch so với yêu cầu</th>
+              <th>Hàm lượng μ</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${res.suggestions
+              .map((sg) => {
+                const muPct = (sg.area / (state.b * res.h0)) * 100;
+                return `
+                <tr>
+                  <td class="mono"><strong>${sg.count}Ø${sg.dia}</strong></td>
+                  <td class="mono">${sg.area.toFixed(0)} mm²</td>
+                  <td class="mono" style="color:var(--pass);">+${sg.diffPct.toFixed(1)}%</td>
+                  <td class="mono">${muPct.toFixed(2)}%</td>
+                  <td>
+                    <button type="button" class="btn btn-outline btn-sm apply-suggestion-btn"
+                      data-count="${sg.count}" data-dia="${sg.dia}" data-sw="${res.shear.swRecommended}" data-asprime="${res.AsPrimeReq.toFixed(1)}">
+                      Áp dụng &amp; Kiểm tra
+                    </button>
+                  </td>
+                </tr>`;
+              })
+              .join('')}
+          </tbody>
+        </table>
+      `;
+
+      document.querySelectorAll('.apply-suggestion-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const count = Number(btn.dataset.count);
+          const dia = Number(btn.dataset.dia);
+          const sw = Number(btn.dataset.sw);
+          const asPrimeReq = Number(btn.dataset.asprime) || 0;
+          if (count <= 4) {
+            state.botLayer1Count = count;
+            state.botLayer1Dia = dia;
+            state.botLayer2Count = 0;
+          } else {
+            state.botLayer1Count = Math.ceil(count / 2);
+            state.botLayer1Dia = dia;
+            state.botLayer2Count = Math.floor(count / 2);
+            state.botLayer2Dia = dia;
+          }
+          if (asPrimeReq > 0) {
+            const compDias = [14, 16, 18, 20, 22, 25];
+            let bestComp = { n: 2, d: 16 };
+            for (const d of compDias) {
+              const n = Math.max(2, Math.ceil(asPrimeReq / TCVN.barArea(d)));
+              if (n <= 4) {
+                bestComp = { n, d };
+                break;
+              }
+            }
+            state.topLayer1Count = bestComp.n;
+            state.topLayer1Dia = bestComp.d;
+            state.topLayer2Count = 0;
+          }
+          if (sw >= 50 && sw <= 300) {
+            state.stirrupSpacing = sw;
+          }
+          state.mode = 'check';
+          syncInputsFromState();
+          recalculateAndRender();
+        });
+      });
+    }
+
+    const sh = res.shear;
+    $('designShearBadge').innerHTML = sh.shearStrutOk
+      ? '<span class="badge badge-pass">Bê tông bụng ĐẠT</span>'
+      : '<span class="badge badge-fail">Bê tông bị nén vỡ!</span>';
+
+    $('designShearBody').innerHTML = `
+      <table class="report-table">
+        <tr>
+          <td>Kiểm tra dải bê tông nén</td>
+          <td>Q = ${state.Qdesign.toFixed(1)} kN ${sh.shearStrutOk ? '≤' : '>'} 0.3·Rb·b·h₀ = <strong>${sh.QbMax.toFixed(1)} kN</strong></td>
+          <td>Mục 8.1.3.2</td>
+        </tr>
+        <tr>
+          <td>Cường độ cốt đai yêu cầu q_sw,yc</td>
+          <td><strong>${sh.qswReq.toFixed(2)} N/mm</strong> (Qb,min = ${sh.QbMin.toFixed(1)} kN)</td>
+          <td>Mục 8.1.3.3</td>
+        </tr>
+        <tr>
+          <td>Bước cốt đai tính toán / cấu tạo</td>
+          <td>s_tt = ${Number.isFinite(sh.swCalcReq) ? sh.swCalcReq.toFixed(0) + ' mm' : 'Không yêu cầu'}; s_w,max = ${Number.isFinite(sh.swMaxCalc) ? sh.swMaxCalc.toFixed(0) + ' mm' : '∞'}; s_ct,max = ${sh.swMaxDetailing.toFixed(0)} mm</td>
+          <td>Mục 10.3.4</td>
+        </tr>
+        <tr>
+          <td>Khuyến nghị bố trí cốt đai</td>
+          <td><strong>${state.stirrupLegs} nhánh Ø${state.stirrupDia} a${sh.swRecommended}</strong> (${state.stirrupRebarGrade})</td>
+          <td>Đề xuất</td>
+        </tr>
+      </table>
+      <div class="formula-highlight" style="margin-top:10px;">${sh.shearNote}</div>
+    `;
+  }
+
+  function recalculateAndRender() {
+    readStateFromInputs();
+
+    // Cập nhật nhãn kích thước
+    $('badgeGeom').textContent = state.sectionType === 't-section'
+      ? `Chữ T · ${state.b}×${state.h} (b'f=${state.bf})`
+      : `${state.b} × ${state.h} mm`;
+
+    const mat = TCVN.getMaterialProps(
+      state.concreteGrade,
+      state.mainRebarGrade,
+      state.stirrupRebarGrade,
+      state.gammaB,
+      state.loadDuration
+    );
+    renderMaterialChips(mat);
+
+    const botGroup = TCVN.computeRebarGroup(
+      [
+        { count: state.botLayer1Count, dia: state.botLayer1Dia },
+        { count: state.botLayer2Count, dia: state.botLayer2Dia },
+      ],
+      state.cover,
+      state.stirrupDia
+    );
+    const topGroup = TCVN.computeRebarGroup(
+      [
+        { count: state.topLayer1Count, dia: state.topLayer1Dia },
+        { count: state.topLayer2Count, dia: state.topLayer2Dia },
+      ],
+      state.cover,
+      state.stirrupDia
+    );
+
+    const flex = TCVN.calculateFlexuralCapacity(
+      {
+        sectionType: state.sectionType,
+        b: state.b,
+        h: state.h,
+        bf: state.bf,
+        hf: state.hf,
+        As: botGroup.totalArea,
+        AsPrime: topGroup.totalArea,
+        a: botGroup.a,
+        aPrime: topGroup.a,
+        Mdesign: state.Mdesign,
+      },
+      mat
+    );
+
+    const h0 = flex.valid ? flex.h0 : Math.max(50, state.h - botGroup.a);
+    const shear = TCVN.calculateShearCapacity(
+      {
+        b: state.b,
+        h: state.h,
+        stirrupLegs: state.stirrupLegs,
+        stirrupDia: state.stirrupDia,
+        stirrupSpacing: state.stirrupSpacing,
+        Qdesign: state.Qdesign,
+      },
+      mat,
+      h0
+    );
+
+    // Cập nhật các số liệu nhanh ở panel đầu vào
+    $('statAs').textContent = `${botGroup.totalArea.toFixed(0)} mm² · a=${botGroup.a.toFixed(0)}mm`;
+    $('statAsPrime').textContent = `${topGroup.totalArea.toFixed(0)} mm² · a'=${topGroup.a.toFixed(0)}mm`;
+    $('statAsw').textContent = `${shear.Asw.toFixed(0)} mm² · qsw=${shear.qsw.toFixed(0)} N/mm`;
+    $('badgeRebarSummary').textContent = `As = ${botGroup.totalArea.toFixed(0)} mm² (μ=${flex.mu.toFixed(2)}%)`;
+
+    // Cập nhật tiêu đề in A4
+    const nowStr = new Date().toLocaleString('vi-VN');
+    $('printMeta').textContent = `Tiêu chuẩn: TCVN 5574:2018 · Tiết diện: ${$('badgeGeom').textContent} · Vật liệu: ${state.concreteGrade} / ${state.mainRebarGrade} / ${state.stirrupRebarGrade} · Ngày lập: ${nowStr}`;
+
+    if (state.mode === 'check') {
+      renderKPIs(flex, shear);
+      $('vizFlexCase').textContent = flex.isOverReinforced ? 'Dư cốt thép (ξ > ξR)' : (topGroup.totalArea > 0 ? 'Cốt kép · Phá hoại dẻo' : 'Cốt đơn · Phá hoại dẻo');
+      $('vizShearMeta').textContent = `c_cr = ${shear.cCritical.toFixed(0)} mm (${shear.cRatio.toFixed(2)}h₀)`;
+      $('crossSectionContainer').innerHTML = VIZ.renderCrossSectionSVG(state, botGroup, topGroup, flex, mat);
+      $('shearChartContainer').innerHTML = VIZ.renderShearChartSVG(shear, h0);
+      renderChecklist(flex, shear);
+      renderCalculationReport(mat, botGroup, topGroup, flex, shear);
+    } else {
+      renderDesignMode(mat);
+    }
+  }
+
+  function bindEvents() {
+    // Live recalc on every input/select change
+    document.querySelectorAll('.input-column input, .input-column select').forEach((el) => {
+      el.addEventListener('input', recalculateAndRender);
+      el.addEventListener('change', recalculateAndRender);
+    });
+
+    // Section type segmented toggle
+    document.querySelectorAll('#sectionTypeControl .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.sectionType = btn.dataset.section;
+        if (state.sectionType === 't-section' && state.bf <= state.b) {
+          state.bf = Math.max(state.b + 400, state.b * 3);
+        }
+        syncInputsFromState();
+        recalculateAndRender();
+      });
+    });
+
+    // Gamma_b quick pills
+    document.querySelectorAll('[data-gammab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.gammaB = parseFloat(btn.dataset.gammab);
+        syncInputsFromState();
+        recalculateAndRender();
+      });
+    });
+
+    // Mode switch
+    $('tabCheck').addEventListener('click', () => {
+      state.mode = 'check';
+      syncInputsFromState();
+      recalculateAndRender();
+    });
+    $('tabDesign').addEventListener('click', () => {
+      state.mode = 'design';
+      syncInputsFromState();
+      recalculateAndRender();
+    });
+
+    // Presets
+    $('presetSelect').addEventListener('change', (e) => {
+      const key = e.target.value;
+      if (key && TCVN.BEAM_PRESETS[key]) {
+        Object.assign(state, TCVN.BEAM_PRESETS[key]);
+        syncInputsFromState();
+        recalculateAndRender();
+      }
+    });
+
+    // Print / Export PDF
+    $('btnPrint').addEventListener('click', () => {
+      if (state.mode !== 'check') {
+        state.mode = 'check';
+        syncInputsFromState();
+        recalculateAndRender();
+      }
+      window.print();
+    });
+
+    // Export JSON
+    $('btnExportJson').addEventListener('click', () => {
+      readStateFromInputs();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dam-tcvn5574-${state.b}x${state.h}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Import JSON
+    $('btnImportJson').addEventListener('click', () => $('fileImportJson').click());
+    $('fileImportJson').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          Object.assign(state, parsed);
+          syncInputsFromState();
+          recalculateAndRender();
+        } catch (err) {
+          alert('Tệp JSON không hợp lệ: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+  }
+
+  // Hỗ trợ nhúng vào website khác qua iframe (?embed=1 hoặc ?embed=compact)
+  function initEmbedMode() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const embed = params.get('embed');
+      if (embed) {
+        document.body.classList.add('embed-mode');
+        if (embed === 'compact') {
+          document.body.classList.add('embed-compact');
+        }
+        const postHeight = () => {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(
+              { type: 'tcvn5574-beam-resize', height: document.documentElement.scrollHeight },
+              '*'
+            );
+          }
+        };
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(postHeight).observe(document.body);
+        }
+        window.addEventListener('load', postHeight);
+        setTimeout(postHeight, 250);
+      }
+    } catch (_) {
+      // Bỏ qua nếu môi trường hạn chế
+    }
+  }
+
+  // Khởi tạo
+  initEmbedMode();
+  populateDiameterSelects();
+  syncInputsFromState();
+  bindEvents();
+  recalculateAndRender();
+})();
+
+  </script>
+</body>
+</html>
